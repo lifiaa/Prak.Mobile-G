@@ -7,10 +7,13 @@ import {
   Pressable,
   StatusBar,
   TextInput,
+  Image,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import CustomButton from "../components/CustomButton";
 import CustomInput from "../components/CustomInput";
 import { useTheme } from "../context/ThemeContext";
@@ -30,6 +33,7 @@ export default function AddPet() {
   const [type, setType] = useState("");
   const [breed, setBreed] = useState("");
   const [age, setAge] = useState("");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleBack = () => {
@@ -37,6 +41,35 @@ export default function AddPet() {
       router.back();
     } else {
       router.replace("/");
+    }
+  };
+
+  const handlePickImage = async () => {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Izin Galeri",
+          "Izinkan PetCare+ mengakses galeri untuk memilih foto hewan."
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets.length > 0) {
+        setSelectedImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.error("Gagal memilih foto:", error);
+      showMessage("Gagal", "Tidak dapat membuka galeri foto.");
     }
   };
 
@@ -87,20 +120,14 @@ export default function AddPet() {
     }
 
     if (!/^\d+$/.test(cleanAge)) {
-      showMessage(
-        "Validasi",
-        "Umur wajib diisi dengan angka."
-      );
+      showMessage("Validasi", "Umur wajib diisi dengan angka.");
       return;
     }
 
     const ageNumber = Number(cleanAge);
 
     if (ageNumber > 100) {
-      showMessage(
-        "Validasi",
-        "Umur tidak boleh lebih dari 100 tahun."
-      );
+      showMessage("Validasi", "Umur tidak boleh lebih dari 100 tahun.");
       return;
     }
 
@@ -114,7 +141,9 @@ export default function AddPet() {
       breed: cleanBreed,
       age: ageNumber,
       ageCategories,
-      image: require("../../assets/cats/aya.jpeg"),
+      image: selectedImage
+        ? { uri: selectedImage }
+        : require("../../assets/cats/aya.jpeg"),
       image_url: null,
       description: `${cleanName} adalah ${cleanType.toLowerCase()} yang menjadi bagian dari keluarga PetCare+.`,
     };
@@ -124,18 +153,16 @@ export default function AddPet() {
 
       await addPet(newPet);
 
-      showMessage(
-        "Berhasil",
-        "Hewan berhasil ditambahkan!"
-      );
-
+      showMessage("Berhasil", "Hewan berhasil ditambahkan!");
       router.replace("/pets");
     } catch (error) {
       console.error("Gagal menambahkan hewan:", error);
 
       showMessage(
         "Gagal",
-        "Data hewan tidak berhasil disimpan. Silakan coba lagi."
+        error instanceof Error
+          ? error.message
+          : "Data hewan tidak berhasil disimpan. Periksa koneksi dan izin Storage."
       );
     } finally {
       setIsSaving(false);
@@ -176,29 +203,14 @@ export default function AddPet() {
             },
           ]}
         >
-          <Ionicons
-            name="arrow-back"
-            size={22}
-            color={theme.text}
-          />
+          <Ionicons name="arrow-back" size={22} color={theme.text} />
         </Pressable>
 
         <View style={localStyles.headerTitleContainer}>
-          <Text
-            style={[
-              localStyles.headerTitle,
-              { color: theme.text },
-            ]}
-          >
+          <Text style={[localStyles.headerTitle, { color: theme.text }]}>
             PetCare+
           </Text>
-
-          <Text
-            style={[
-              localStyles.headerSubtitle,
-              { color: theme.subtitle },
-            ]}
-          >
+          <Text style={[localStyles.headerSubtitle, { color: theme.subtitle }]}>
             TAMBAH HEWAN
           </Text>
         </View>
@@ -216,9 +228,7 @@ export default function AddPet() {
           <View
             style={[
               localStyles.headingIcon,
-              {
-                backgroundColor: darkMode ? "#26382C" : "#E7F5E8",
-              },
+              { backgroundColor: darkMode ? "#26382C" : "#E7F5E8" },
             ]}
           >
             <Ionicons
@@ -228,21 +238,11 @@ export default function AddPet() {
             />
           </View>
 
-          <Text
-            style={[
-              localStyles.title,
-              { color: theme.text },
-            ]}
-          >
+          <Text style={[localStyles.title, { color: theme.text }]}>
             Tambah Hewan
           </Text>
 
-          <Text
-            style={[
-              localStyles.subtitle,
-              { color: theme.subtitle },
-            ]}
-          >
+          <Text style={[localStyles.subtitle, { color: theme.subtitle }]}>
             Kenalkan teman berbulu baru kamu. Lengkapi informasi
             hewan peliharaanmu di bawah ini.
           </Text>
@@ -257,16 +257,77 @@ export default function AddPet() {
             },
           ]}
         >
-          <View style={localStyles.field}>
+          <Text style={[localStyles.label, { color: theme.text }]}>
+            Foto Hewan
+          </Text>
+
+          <View
+            style={[
+              localStyles.imagePreview,
+              {
+                backgroundColor: theme.field,
+                borderColor: theme.border,
+              },
+            ]}
+          >
+            {selectedImage ? (
+              <Image
+                source={{ uri: selectedImage }}
+                style={localStyles.previewImage}
+              />
+            ) : (
+              <View style={localStyles.emptyImage}>
+                <Ionicons name="paw" size={42} color={theme.secondary} />
+                <Text
+                  style={[
+                    localStyles.emptyImageText,
+                    { color: theme.subtitle },
+                  ]}
+                >
+                  Belum memilih foto
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <Pressable
+            onPress={handlePickImage}
+            style={[
+              localStyles.imageButton,
+              { backgroundColor: theme.button },
+            ]}
+          >
+            <Ionicons
+              name="images-outline"
+              size={19}
+              color={theme.buttonText}
+            />
             <Text
               style={[
-                localStyles.label,
-                { color: theme.text },
+                localStyles.imageButtonText,
+                { color: theme.buttonText },
               ]}
             >
+              {selectedImage ? "Ganti Foto" : "Pilih dari Galeri"}
+            </Text>
+          </Pressable>
+
+          {selectedImage && (
+            <Pressable
+              onPress={() => setSelectedImage(null)}
+              style={localStyles.removeImageButton}
+            >
+              <Ionicons name="trash-outline" size={16} color="#D9534F" />
+              <Text style={localStyles.removeImageText}>
+                Hapus foto pilihan
+              </Text>
+            </Pressable>
+          )}
+
+          <View style={localStyles.field}>
+            <Text style={[localStyles.label, { color: theme.text }]}>
               Nama Hewan
             </Text>
-
             <CustomInput
               ref={nameInputRef}
               style={[
@@ -285,15 +346,9 @@ export default function AddPet() {
           </View>
 
           <View style={localStyles.field}>
-            <Text
-              style={[
-                localStyles.label,
-                { color: theme.text },
-              ]}
-            >
+            <Text style={[localStyles.label, { color: theme.text }]}>
               Jenis Hewan
             </Text>
-
             <CustomInput
               style={[
                 localStyles.input,
@@ -311,15 +366,9 @@ export default function AddPet() {
           </View>
 
           <View style={localStyles.field}>
-            <Text
-              style={[
-                localStyles.label,
-                { color: theme.text },
-              ]}
-            >
+            <Text style={[localStyles.label, { color: theme.text }]}>
               Ras
             </Text>
-
             <CustomInput
               style={[
                 localStyles.input,
@@ -337,15 +386,9 @@ export default function AddPet() {
           </View>
 
           <View style={localStyles.field}>
-            <Text
-              style={[
-                localStyles.label,
-                { color: theme.text },
-              ]}
-            >
+            <Text style={[localStyles.label, { color: theme.text }]}>
               Umur (tahun)
             </Text>
-
             <CustomInput
               style={[
                 localStyles.input,
@@ -376,14 +419,15 @@ export default function AddPet() {
             size={16}
             color={theme.secondary}
           />
-
           <Text
             style={[
               localStyles.footerText,
               { color: theme.subtitle },
             ]}
           >
-            Pastikan informasi yang kamu masukkan sudah benar.
+            Foto yang kamu unggah akan disimpan secara aman di PetCare+.
+            Jika tidak memilih foto, aplikasi akan menggunakan foto
+            default sesuai jenis hewan yang didukung.
           </Text>
         </View>
       </ScrollView>
@@ -403,12 +447,6 @@ const localStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    elevation: 0,
-    shadowColor: "transparent",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    zIndex: 10,
   },
   headerButton: {
     width: 44,
@@ -469,13 +507,6 @@ const localStyles = StyleSheet.create({
     borderRadius: 22,
     padding: 18,
   },
-  input: {
-    minHeight: 50,
-    borderRadius: 14,
-    paddingHorizontal: 15,
-    fontSize: 15,
-    borderWidth: 1,
-  },
   field: {
     marginBottom: 17,
   },
@@ -484,9 +515,64 @@ const localStyles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 9,
   },
-  footer: {
+  input: {
+    minHeight: 50,
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    fontSize: 15,
+    borderWidth: 1,
+  },
+  imagePreview: {
+    width: "100%",
+    height: 210,
+    borderRadius: 17,
+    borderWidth: 1,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  previewImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+  emptyImage: {
+    alignItems: "center",
+    gap: 10,
+  },
+  emptyImageText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  imageButton: {
+    minHeight: 48,
+    borderRadius: 13,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    marginTop: 12,
+    marginBottom: 12,
+  },
+  imageButtonText: {
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  removeImageButton: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 7,
+    marginBottom: 20,
+  },
+  removeImageText: {
+    color: "#D9534F",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  footer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
     justifyContent: "center",
     gap: 7,
     marginTop: 20,
