@@ -4,21 +4,28 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  StatusBar,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { themeColors } from "../styles";
 import { showMessage } from "../lib/notification";
+
 
 export default function Profile() {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const { darkMode } = useTheme();
+  const theme = darkMode ? themeColors.dark : themeColors.light;
   const [loading, setLoading] = useState(false);
 
-  const fullName =
-    user?.user_metadata?.full_name || "PetCare User";
+  const fullName = user?.user_metadata?.full_name || "PetCare User";
+  const email = user?.email || "Email tidak tersedia";
 
   const handleLogout = async () => {
     try {
@@ -33,54 +40,228 @@ export default function Profile() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>My Profile</Text>
-      </View>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      edges={["top"]}
+    >
+      <StatusBar
+        barStyle={darkMode ? "light-content" : "dark-content"}
+        backgroundColor={theme.background}
+      />
 
-      <View style={styles.content}>
-        <View style={styles.avatar}>
-          <Ionicons name="person" size={48} color="#FFFFFF" />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+        <View style={styles.header}>
+          <View>
+            <Text style={[styles.eyebrow, { color: theme.secondary }]}>
+              ACCOUNT CENTER
+            </Text>
+            <Text style={[styles.headerTitle, { color: theme.text }]}>
+              My Profile
+            </Text>
+          </View>
+
+          <View style={[styles.headerIcon, { backgroundColor: theme.field }]}>
+            <Ionicons
+              name="person-outline"
+              size={23}
+              color={theme.accent}
+            />
+          </View>
         </View>
 
-        <Text style={styles.name}>{fullName}</Text>
-        <Text style={styles.email}>{user?.email}</Text>
+        <View
+          style={[
+            styles.profileCard,
+            { backgroundColor: theme.card, borderColor: theme.border },
+          ]}
+        >
+          <View
+            style={[
+              styles.avatar,
+              { backgroundColor: darkMode ? "#30445D" : "#263B55" },
+            ]}
+          >
+            <Ionicons name="person" size={45} color="#FFFFFF" />
 
-        <View style={styles.card}>
-          <View style={styles.infoRow}>
-            <Ionicons name="person-outline" size={21} color="#91A1BA" />
-            <View style={styles.infoContent}>
-              <Text style={styles.label}>Full Name</Text>
-              <Text style={styles.value}>{fullName}</Text>
+            <View
+              style={[
+                styles.onlineBadge,
+                { borderColor: theme.card },
+              ]}
+            >
+              <Ionicons name="checkmark" size={12} color="#FFFFFF" />
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <Text style={[styles.name, { color: theme.text }]}>
+            {fullName}
+          </Text>
+
+          <Text style={[styles.email, { color: theme.subtitle }]}>
+            {email}
+          </Text>
+
+          <View
+            style={[
+              styles.memberBadge,
+              { backgroundColor: theme.field },
+            ]}
+          >
+            <Ionicons
+              name="shield-checkmark-outline"
+              size={14}
+              color={theme.accent}
+            />
+            <Text style={[styles.memberText, { color: theme.accent }]}>
+              PetCare+ Member
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Account Information
+          </Text>
+
+          <Ionicons
+            name="information-circle-outline"
+            size={20}
+            color={theme.secondary}
+          />
+        </View>
+
+        <View
+          style={[
+            styles.infoCard,
+            { backgroundColor: theme.card, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.infoRow}>
+            <View style={[styles.infoIcon, { backgroundColor: theme.field }]}>
+              <Ionicons
+                name="person-outline"
+                size={21}
+                color={theme.accent}
+              />
+            </View>
+
+            <View style={styles.infoContent}>
+              <Text style={[styles.label, { color: theme.subtitle }]}>
+                Full Name
+              </Text>
+              <Text style={[styles.value, { color: theme.text }]}>
+                {fullName}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
           <View style={styles.infoRow}>
-            <Ionicons name="mail-outline" size={21} color="#91A1BA" />
-            <View style={styles.infoContent}>
-              <Text style={styles.label}>Email Address</Text>
-              <Text style={styles.value}>{user?.email}</Text>
+            <View style={[styles.infoIcon, { backgroundColor: theme.field }]}>
+              <Ionicons
+                name="mail-outline"
+                size={21}
+                color={theme.accent}
+              />
             </View>
+
+            <View style={styles.infoContent}>
+              <Text style={[styles.label, { color: theme.subtitle }]}>
+                Email Address
+              </Text>
+              <Text style={[styles.value, { color: theme.text }]}>
+                {email}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+          <View style={styles.infoRow}>
+            <View style={[styles.infoIcon, { backgroundColor: theme.field }]}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={21}
+                color={theme.accent}
+              />
+            </View>
+
+            <View style={styles.infoContent}>
+              <Text style={[styles.label, { color: theme.subtitle }]}>
+                Account Status
+              </Text>
+              <Text style={[styles.value, { color: "#22A06B" }]}>
+                Active
+              </Text>
+            </View>
+
+            <Ionicons
+              name="checkmark-circle"
+              size={20}
+              color="#22A06B"
+            />
+          </View>
+        </View>
+
+        <View
+          style={[
+            styles.noteCard,
+            { backgroundColor: theme.field, borderColor: theme.border },
+          ]}
+        >
+          <Ionicons
+            name="paw-outline"
+            size={22}
+            color={theme.accent}
+          />
+
+          <View style={styles.noteContent}>
+            <Text style={[styles.noteTitle, { color: theme.text }]}>
+              Made for your beloved pets
+            </Text>
+
+            <Text style={[styles.noteDescription, { color: theme.subtitle }]}>
+              Kelola kebutuhan dan kesehatan hewan kesayanganmu bersama
+              PetCare+.
+            </Text>
           </View>
         </View>
 
         <TouchableOpacity
-          style={styles.logoutButton}
+          style={[styles.logoutButton, { backgroundColor: theme.button }]}
           onPress={handleLogout}
           disabled={loading}
+          activeOpacity={0.8}
         >
           {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={theme.buttonText} />
           ) : (
             <>
-              <Ionicons name="log-out-outline" size={20} color="#FFFFFF" />
-              <Text style={styles.logoutText}>Logout</Text>
+              <Ionicons
+                name="log-out-outline"
+                size={20}
+                color={theme.buttonText}
+              />
+              <Text style={[styles.logoutText, { color: theme.buttonText }]}>
+                Logout
+              </Text>
+              <Ionicons
+                name="arrow-forward"
+                size={18}
+                color={theme.buttonText}
+              />
             </>
           )}
         </TouchableOpacity>
-      </View>
+
+        <Text style={[styles.footer, { color: theme.secondary }]}>
+          PETCARE+ • CARE WITH LOVE
+        </Text>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -88,88 +269,165 @@ export default function Profile() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F8FA",
-  },
-  header: {
-    backgroundColor: "#151C32",
-    paddingVertical: 20,
-    paddingHorizontal: 25,
-  },
-  headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 21,
-    fontWeight: "800",
   },
   content: {
-    flex: 1,
+    padding: 22,
+    paddingBottom: 35,
+  },
+  header: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 25,
-    paddingTop: 45,
+    justifyContent: "space-between",
+    marginBottom: 25,
+  },
+  eyebrow: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+  },
+  headerTitle: {
+    fontSize: 27,
+    fontWeight: "800",
+    marginTop: 5,
+  },
+  headerIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileCard: {
+    borderWidth: 1,
+    borderRadius: 23,
+    padding: 25,
+    alignItems: "center",
+    marginBottom: 30,
   },
   avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#30384F",
+    width: 95,
+    height: 95,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  onlineBadge: {
+    position: "absolute",
+    right: -3,
+    bottom: -3,
+    width: 25,
+    height: 25,
+    borderRadius: 13,
+    backgroundColor: "#22A06B",
+    borderWidth: 3,
     alignItems: "center",
     justifyContent: "center",
   },
   name: {
-    color: "#151C32",
-    fontSize: 23,
+    fontSize: 22,
     fontWeight: "800",
     marginTop: 18,
   },
   email: {
-    color: "#91A1BA",
     fontSize: 13,
     marginTop: 6,
   },
-  card: {
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    padding: 20,
-    marginTop: 35,
+  memberBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: 17,
+  },
+  memberText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 13,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  infoCard: {
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 17,
+    marginBottom: 20,
   },
   infoRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 15,
-    paddingVertical: 8,
+    gap: 13,
+    paddingVertical: 9,
+  },
+  infoIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
   },
   infoContent: {
     flex: 1,
   },
   label: {
-    color: "#91A1BA",
     fontSize: 11,
+    fontWeight: "500",
   },
   value: {
-    color: "#151C32",
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "700",
     marginTop: 5,
   },
   divider: {
     height: 1,
-    backgroundColor: "#EDF0F4",
-    marginVertical: 12,
+    marginVertical: 10,
+  },
+  noteCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 17,
+    padding: 16,
+    gap: 13,
+    marginBottom: 25,
+  },
+  noteContent: {
+    flex: 1,
+  },
+  noteTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  noteDescription: {
+    fontSize: 11,
+    lineHeight: 17,
+    marginTop: 5,
   },
   logoutButton: {
-    width: "100%",
-    height: 50,
-    backgroundColor: "#151C32",
+    height: 55,
     borderRadius: 15,
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
-    gap: 10,
-    marginTop: 30,
+    justifyContent: "center",
+    gap: 12,
   },
   logoutText: {
-    color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
+  },
+  footer: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    textAlign: "center",
+    marginTop: 30,
   },
 });
