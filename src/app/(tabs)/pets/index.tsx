@@ -7,11 +7,10 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { pets } from "../../data/pets";
-import { styles, themeColors } from "../../styles";
-import { useTheme } from "../../context/ThemeContext";
+import { styles, themeColors } from "../../../styles";
+import { useTheme } from "../../../context/ThemeContext";
+import { usePets } from "../../../context/PetContext";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { usePets } from "../../context/PetContext";
 
 export default function PetList() {
   const router = useRouter();
@@ -38,49 +37,35 @@ export default function PetList() {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
+          height: 72,
           paddingHorizontal: 20,
-          paddingTop: 12,
-          paddingBottom: 16,
           backgroundColor: theme.background,
-          // borderBottomWidth: 1,
-          borderBottomColor: theme.border,
-          // elevation: 4,
           zIndex: 10,
         }}
       >
-        <Pressable
-          onPress={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.replace("/");
-            }
-          }}
-          style={({ pressed }) => ({
-            width: 44,
-            height: 44,
-            borderRadius: 15,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: theme.card,
-            borderWidth: 1,
-            borderColor: theme.border,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={22}
-            color={theme.text}
-          />
-        </Pressable>
-
+        <View style={styles.brand}>
+          <View
+            style={[
+              styles.logo,
+              {
+                backgroundColor: darkMode ? "#C0CAD6" : "#263B55",
+              },
+            ]}
+          >
+            <Ionicons
+              name="paw"
+              size={25}
+              color={darkMode ? "#101827" : "#FFFFFF"}
+            />
+          </View>
+        </View>
         <View style={{ alignItems: "center" }}>
           <Text
             style={{
               color: theme.text,
               fontSize: 15,
               fontWeight: "800",
+              letterSpacing: -0.3,
             }}
           >
             PetCare+
@@ -89,6 +74,7 @@ export default function PetList() {
             style={{
               color: theme.subtitle,
               fontSize: 10,
+              fontWeight: "700",
               letterSpacing: 1.5,
               marginTop: 3,
             }}
@@ -105,7 +91,7 @@ export default function PetList() {
             borderRadius: 15,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: theme.button,
+            backgroundColor: darkMode ? "#6F9BCB" : "#263B55",
             opacity: pressed ? 0.7 : 1,
           })}
         >
@@ -259,7 +245,6 @@ export default function PetList() {
         <View
           style={{
             backgroundColor: theme.card,
-            borderWidth: 1,
             borderColor: theme.border,
             paddingHorizontal: 11,
             paddingVertical: 7,
@@ -282,7 +267,7 @@ export default function PetList() {
         <View
           style={{
             backgroundColor: theme.card,
-            borderWidth: 1,
+            // borderWidth: 1,
             borderColor: theme.border,
             borderRadius: 22,
             padding: 28,
@@ -325,129 +310,131 @@ export default function PetList() {
             rowGap: 16,
           }}
         >
-          {pets.map((pet) => (
-            <Pressable
-              key={pet.id}
-              onPress={() =>
-                router.push({
-                  pathname: "/pets/[id]",
-                  params: { id: pet.id },
-                })
-              }
-              style={({ pressed }) => ({
-                width: "48%",
-                backgroundColor: theme.card,
-                borderRadius: 22,
-                padding: 11,
-                borderWidth: 1,
-                borderColor: theme.border,
-                opacity: pressed ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.98 : 1 }],
-              })}
+
+        {pets.map((pet) => (
+          <Pressable
+            key={pet.id}
+            onPress={() =>
+              router.push({
+                pathname: "/pets/[id]",
+                params: { id: pet.id },
+              })
+            }
+            style={({ pressed }) => ({
+              width: "48%",
+              backgroundColor: darkMode ? "#1E293B" : "#FFFFFF",
+              borderRadius: 22,
+              overflow: "hidden",
+              opacity: pressed ? 0.88 : 1,
+              transform: [{ scale: pressed ? 0.97 : 1 }],
+              shadowColor: "grey",
+              shadowOffset: { width: 0, height: 5 },
+              shadowOpacity: darkMode ? 0.25 : 0.09,
+              shadowRadius: 10,
+              elevation: 4,
+            })}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                rowGap: 18,
+              }}
             >
-              {/* FOTO HEWAN */}
+              <Image
+                source={
+                  typeof pet.image === "number"
+                    ? pet.image
+                    : Array.isArray(pet.image)
+                      ? pet.image[0]
+                      : pet.image
+                }
+                
+                resizeMode="cover"
+                style={{
+                  width: "100%",
+                  height: 145,
+                  backgroundColor: darkMode ? "#334155" : "#E8EDF3",
+                }}
+              />
+
               <View
                 style={{
-                  position: "relative",
-                  marginBottom: 13,
+                  position: "absolute",
+                  top: 10,
+                  right: 10,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                  backgroundColor: "rgba(15, 23, 42, 0.55)",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
-                <Image
-                  source={pet.image}
-                  resizeMode="cover"
-                  style={{
-                    width: "100%",
-                    height: 135,
-                    borderRadius: 16,
-                    backgroundColor: theme.field,
-                  }}
-                />
-
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 9,
-                    right: 9,
-                    width: 31,
-                    height: 31,
-                    borderRadius: 11,
-                    backgroundColor: theme.card,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Ionicons
-                    name="paw"
-                    size={16}
-                    color={theme.accent}
-                  />
-                </View>
+                <Ionicons name="paw" size={17} color="#FFFFFF" />
               </View>
+            </View>
 
-              {/* IDENTITAS HEWAN DAN TOMBOL DETAIL */}
-              <View style={{ flex: 1, gap: 6 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 6,
-                  }}
-                >
+            <View style={{ paddingHorizontal: 13, paddingVertical: 14 }}>
+              <Text
+                style={{
+                  color: darkMode ? "#F8FAFC" : "#263B55",
+                  fontSize: 16,
+                  fontWeight: "800",
+                  letterSpacing: -0.3,
+                }}
+                numberOfLines={1}
+              >
+                {pet.name}
+              </Text>
+
+              <Text
+                style={{
+                  color: darkMode ? "#B0BDCC" : "#718096",
+                  fontSize: 12,
+                  marginTop: 5,
+                }}
+                numberOfLines={1}
+              >
+                {pet.breed || pet.type}
+              </Text>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginTop: 14,
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                  <Ionicons
+                    name="calendar-outline"
+                    size={13}
+                    color={darkMode ? "#A9C5E3" : "#647F9F"}
+                  />
                   <Text
                     style={{
-                      color: theme.text,
-                      fontSize: 16,
-                      fontWeight: "700",
-                      flex: 1,
+                      color: darkMode ? "#B0BDCC" : "#718096",
+                      fontSize: 11,
+                      fontWeight: "600",
                     }}
-                    numberOfLines={1}
                   >
-                    {pet.name}
+                    {pet.age} tahun
                   </Text>
-
-                  <Pressable
-                    onPress={() => router.push(`/pets/${pet.id}`)}
-                    style={{
-                      backgroundColor: theme.accent,
-                      paddingHorizontal: 10,
-                      paddingVertical: 6,
-                      borderRadius: 8,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: theme.buttonText,
-                        fontSize: 11,
-                        fontWeight: "700",
-                      }}
-                    >
-                      Detail
-                    </Text>
-                  </Pressable>
                 </View>
 
-                <Text
-                  style={{
-                    color: theme.subtitle,
-                    fontSize: 12,
-                  }}
-                  numberOfLines={1}
-                >
-                  {pet.breed}
-                </Text>
-
-                <Text
-                  style={{
-                    color: theme.subtitle,
-                    fontSize: 12,
-                  }}
-                >
-                  {pet.age} tahun
-                </Text>
+                <Ionicons
+                  name="arrow-forward-circle"
+                  size={25}
+                  color={darkMode ? "#8BB7E0" : "#263B55"}
+                />
               </View>
-            </Pressable>
-          ))}
+            </View>
+          </Pressable>
+        ))}
         </View>
       )}
 

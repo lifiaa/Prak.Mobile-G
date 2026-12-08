@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from "react";
 import {
   View,
@@ -12,15 +11,16 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../context/ThemeContext";
-import { usePets } from "../../context/PetContext";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../../../context/ThemeContext";
+import { usePets } from "../../../context/PetContext";
 import {
   getSchedules,
   completeSchedule,
   cancelSchedule,
   deleteSchedule,
-} from "../../services/scheduleService";
-import type { CareSchedule } from "../../types/schedule";
+} from "../../../services/scheduleService";
+import type { CareSchedule } from "../../../types/schedule";
 
 type ActionType = "complete" | "cancel" | "delete";
 
@@ -171,13 +171,16 @@ export default function SchedulesScreen() {
   const confirmation = getConfirmationContent();
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.navbar,
           {
-            backgroundColor: colors.header,
-            borderBottomColor: colors.border,
+            backgroundColor: colors.background,
           },
         ]}
       >
@@ -186,8 +189,7 @@ export default function SchedulesScreen() {
           style={[
             styles.backButton,
             {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
+              backgroundColor: darkMode ? "#24364B" : "#E8EDF3",
             },
           ]}
         >
@@ -196,10 +198,10 @@ export default function SchedulesScreen() {
 
         <View style={styles.brand}>
           <Text style={[styles.brandName, { color: colors.text }]}>
-            PetCare+
+            All Schedule
           </Text>
           <Text style={[styles.brandSubtitle, { color: colors.subtitle }]}>
-            SCHEDULE
+            Rencanakan Agenda untuk Kesayanganmu
           </Text>
         </View>
       </View>
@@ -570,7 +572,8 @@ export default function SchedulesScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -579,8 +582,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   navbar: {
-    height: 66,
-    borderBottomWidth: 1,
+    height: 72,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
@@ -591,24 +593,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   brandName: {
-    fontSize: 14,
-    fontWeight: "900",
+    fontSize: 15,
+    fontWeight: "800",
     letterSpacing: -0.3,
   },
   brandSubtitle: {
-    fontSize: 7,
+    fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1.4,
-    marginTop: 2,
+    letterSpacing: 1.5,
+    marginTop: 3,
   },
   backButton: {
     position: "absolute",
     left: 16,
-    top: 11,
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
+    top: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },

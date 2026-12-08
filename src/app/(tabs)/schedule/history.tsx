@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from "react";
 import {
   View,
@@ -11,10 +10,11 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../context/ThemeContext";
-import { usePets } from "../../context/PetContext";
-import { getCareHistories } from "../../services/scheduleService";
-import type { CareHistory } from "../../types/schedule";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../../../context/ThemeContext";
+import { usePets } from "../../../context/PetContext";
+import { getCareHistories } from "../../../services/scheduleService";
+import type { CareHistory } from "../../../types/schedule";
 
 export default function ScheduleHistoryScreen() {
   const router = useRouter();
@@ -71,18 +71,21 @@ export default function ScheduleHistoryScreen() {
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: colors.background },
-      ]}
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: colors.background }}
     >
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: colors.background },
+        ]}
+      >
       <View
         style={[
           styles.navbar,
           {
-            backgroundColor: colors.header,
-            borderBottomColor: colors.border,
+            backgroundColor: colors.background,
           },
         ]}
       >
@@ -91,8 +94,7 @@ export default function ScheduleHistoryScreen() {
           style={[
             styles.backButton,
             {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
+              backgroundColor: darkMode ? "#24364B" : "#E8EDF3",
             },
           ]}
         >
@@ -101,69 +103,33 @@ export default function ScheduleHistoryScreen() {
 
         <View style={styles.brand}>
           <Text style={[styles.brandName, { color: colors.text }]}>
-            PetCare+
-          </Text>
-          <Text style={[styles.brandSubtitle, { color: colors.subtitle }]}>
-            SCHEDULE
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.pageHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.text }]}>
             Care History
           </Text>
-          <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+          <Text style={[styles.brandSubtitle, { color: colors.subtitle }]}>
             Riwayat perawatan hewan kesayangan
           </Text>
         </View>
       </View>
 
-      <View
-        style={[
-          styles.tabs,
-          {
-            backgroundColor: colors.card,
-            borderColor: colors.border,
-          },
-        ]}
-      >
+      <View style={styles.tabs}>
         <Pressable
           onPress={() => router.replace("/schedule")}
-          style={styles.tab}
+          style={[styles.tab, { backgroundColor: colors.card }]}
         >
-          <Ionicons
-            name="calendar-outline"
-            size={17}
-            color={colors.subtitle}
-          />
-          <Text style={[styles.tabText, { color: colors.subtitle }]}>
-            Calendar
-          </Text>
+          <Ionicons name="calendar-outline" size={18} color={colors.subtitle} />
+          <Text style={[styles.tabText, { color: colors.subtitle }]}>Calendar</Text>
         </Pressable>
 
         <Pressable
           onPress={() => router.replace("/schedule/schedules")}
-          style={styles.tab}
+          style={[styles.tab, { backgroundColor: colors.card }]}
         >
-          <Ionicons
-            name="list-outline"
-            size={17}
-            color={colors.subtitle}
-          />
-          <Text style={[styles.tabText, { color: colors.subtitle }]}>
-            Schedules
-          </Text>
+          <Ionicons name="list-outline" size={18} color={colors.subtitle} />
+          <Text style={[styles.tabText, { color: colors.subtitle }]}>Schedules</Text>
         </Pressable>
 
-        <Pressable
-          style={[
-            styles.tab,
-            { backgroundColor: colors.primary },
-          ]}
-        >
-          <Ionicons name="time" size={17} color="#FFFFFF" />
+        <Pressable style={[styles.tab, { backgroundColor: colors.primary }]}>
+          <Ionicons name="time-outline" size={18} color="#FFFFFF" />
           <Text style={styles.activeTabText}>History</Text>
         </Pressable>
       </View>
@@ -374,7 +340,8 @@ export default function ScheduleHistoryScreen() {
           )}
         </ScrollView>
       )}
-    </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -383,20 +350,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   navbar: {
-    height: 66,
-    borderBottomWidth: 1,
+    height: 72,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+    marginBottom: 18,
   },
   backButton: {
     position: "absolute",
     left: 16,
-    top: 11,
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
+    top: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -405,15 +371,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   brandName: {
-    fontSize: 14,
-    fontWeight: "900",
+    fontSize: 15,
+    fontWeight: "800",
     letterSpacing: -0.3,
   },
   brandSubtitle: {
-    fontSize: 7,
+    fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1.4,
-    marginTop: 2,
+    letterSpacing: 1.5,
+    marginTop: 3,
   },
   pageHeader: {
     flexDirection: "row",
@@ -432,11 +398,8 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: "row",
-    marginHorizontal: 20,
-    padding: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 4,
+    paddingHorizontal: 20,
+    gap: 8,
   },
   tab: {
     flex: 1,
@@ -444,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 13,
     gap: 5,
   },
   tabText: {
@@ -453,7 +416,7 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: "#FFFFFF",
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
   },
   filterSection: {

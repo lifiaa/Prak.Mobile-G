@@ -5,7 +5,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { pets as initialPets } from "../data/pets";
 import type { Pet } from "../types/pet";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./AuthContext";
@@ -18,11 +17,6 @@ interface PetContextType {
   deletePet: (id: string) => Promise<void>;
   isLoading: boolean;
 }
-
-const defaultPets: Pet[] = initialPets.map((pet) => ({
-  ...pet,
-  isDefault: true,
-}));
 
 const isDog = (type: string) => {
   const normalized = type.toLowerCase();
@@ -121,7 +115,7 @@ const PetContext = createContext<PetContextType | undefined>(undefined);
 
 export function PetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [pets, setPets] = useState<Pet[]>(defaultPets);
+  const [pets, setPets] = useState<Pet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -131,7 +125,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
 
       if (!user) {
-        setPets(defaultPets);
+        setPets([]);
         setIsLoading(false);
         return;
       }
@@ -187,13 +181,13 @@ export function PetProvider({ children }: { children: ReactNode }) {
         );
 
         if (mounted) {
-          setPets([...defaultPets, ...userPets]);
+          setPets(userPets);
         }
       } catch (error) {
         console.error("Gagal memuat data hewan:", error);
 
         if (mounted) {
-          setPets(defaultPets);
+          setPets([]);
         }
       } finally {
         if (mounted) {

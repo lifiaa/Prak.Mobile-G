@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import * as Haptics from "expo-haptics";
 import {
   View,
   Text,
@@ -13,10 +13,10 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../context/ThemeContext";
-import { usePets } from "../../context/PetContext";
-import { createSchedule } from "../../services/scheduleService";
-import type { RecurrenceFrequency } from "../../types/schedule";
+import { useTheme } from "../../../context/ThemeContext";
+import { usePets } from "../../../context/PetContext";
+import { createSchedule } from "../../../services/scheduleService";
+import type { RecurrenceFrequency } from "../../../types/schedule";
 
 const categories = [
   "Grooming",
@@ -206,11 +206,13 @@ export default function AddScheduleScreen() {
           is_enabled: true,
         })),
       });
-
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success
+      );
       showMessage(
         "Berhasil",
         "Jadwal perawatan berhasil dibuat.",
-        () => router.replace("/schedule")
+        () => router.replace("../schedule")
       );
     } catch (error) {
       console.error("Gagal membuat jadwal:", error);

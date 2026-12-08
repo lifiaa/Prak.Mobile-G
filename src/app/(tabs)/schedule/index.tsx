@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo, useState } from "react";
 import {
   View,
@@ -8,13 +7,14 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Calendar, DateData } from "react-native-calendars";
-import { useTheme } from "../../context/ThemeContext";
-import { usePets } from "../../context/PetContext";
-import { getSchedules } from "../../services/scheduleService";
-import type { CareSchedule } from "../../types/schedule";
+import { useTheme } from "../../../context/ThemeContext";
+import { usePets } from "../../../context/PetContext";
+import { getSchedules } from "../../../services/scheduleService";
+import type { CareSchedule } from "../../../types/schedule";
 
 type ScheduleTab = "calendar" | "schedules" | "history";
 
@@ -147,7 +147,8 @@ export default function ScheduleScreen() {
   };
 
   return (
-    <View
+    <SafeAreaView
+      edges={["top"]}
       style={[
         styles.container,
         { backgroundColor: colors.background },
@@ -157,54 +158,36 @@ export default function ScheduleScreen() {
         style={[
           styles.navbar,
           {
-            backgroundColor: colors.header,
-            borderBottomColor: colors.border,
+            backgroundColor: colors.background,
           },
         ]}
       >
-        <Pressable
-        onPress={() => {
-            if (router.canGoBack()) {
-            router.back();
-            } else {
-            router.replace("/");
-            }
-        }}
-        style={[
-            styles.backButton,
-            {
-            backgroundColor: colors.card,
-            borderColor: colors.border,
-            },
-        ]}
-        >
-        <Ionicons name="arrow-back" size={21} color={colors.text} />
-        </Pressable>
+        <View style={styles.brand}>
+          <View
+            style={[
+              styles.logo,
+              {
+                backgroundColor: darkMode ? "#C0CAD6" : "#263B55",
+              },
+            ]}
+          >
+            <Ionicons
+              name="paw"
+              size={25}
+              color={darkMode ? "#101827" : "#FFFFFF"}
+            />
+          </View>
+        </View>
 
         <View style={styles.brand}>
           <Text style={[styles.brandName, { color: colors.text }]}>
-            PetCare+
+            Pet Schedule
           </Text>
           <Text style={[styles.brandSubtitle, { color: colors.subtitle }]}>
-            SCHEDULE
+            Manage your pet's care activities
           </Text>
         </View>
-      </View>
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
         <View style={styles.pageHeader}>
-          <View style={styles.pageHeaderText}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              Pet Schedule
-            </Text>
-            <Text style={[styles.subtitle, { color: colors.subtitle }]}>
-              Manage your pet's care activities
-            </Text>
-          </View>
-
           <Pressable
             onPress={() => router.push("/schedule/add")}
             style={[
@@ -215,16 +198,13 @@ export default function ScheduleScreen() {
             <Ionicons name="add" size={25} color="#FFFFFF" />
           </Pressable>
         </View>
+      </View>
 
-        <View
-          style={[
-            styles.tabContainer,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-            },
-          ]}
-        >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+        <View style={styles.tabContainer}>
           {tabs.map((tab) => {
             const selected = activeTab === tab.id;
 
@@ -234,15 +214,15 @@ export default function ScheduleScreen() {
                 onPress={() => handleTabPress(tab.id)}
                 style={[
                   styles.tab,
-                  selected && {
-                    backgroundColor: colors.primary,
+                  {
+                    backgroundColor: selected ? colors.primary : colors.card,
                   },
                 ]}
               >
                 <Ionicons
                   name={tab.icon}
                   size={18}
-                  color={selected ? "#FFFFFF" : colors.inactive}
+                  color={selected ? "#FFFFFF" : colors.subtitle}
                 />
                 <Text
                   style={[
@@ -278,7 +258,6 @@ export default function ScheduleScreen() {
             styles.calendarCard,
             {
               backgroundColor: colors.card,
-              borderColor: colors.border,
             },
           ]}
         >
@@ -409,7 +388,6 @@ export default function ScheduleScreen() {
               styles.empty,
               {
                 backgroundColor: colors.card,
-                borderColor: colors.border,
               },
             ]}
           >
@@ -438,7 +416,6 @@ export default function ScheduleScreen() {
                 styles.scheduleCard,
                 {
                   backgroundColor: colors.card,
-                  borderColor: colors.border,
                 },
               ]}
             >
@@ -507,7 +484,7 @@ export default function ScheduleScreen() {
           </Text>
         </Pressable>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -516,20 +493,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   navbar: {
-    height: 66,
-    borderBottomWidth: 1,
+    height: 72,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
     position: "relative",
   },
   backButton: {
-    position: "absolute",
-    left: 16,
-    top: 11,
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerSpacer: {
+    width: 44,
+    height: 44,
+  },
+    logo: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -538,15 +523,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   brandName: {
-    fontSize: 14,
-    fontWeight: "900",
+    fontSize: 15,
+    fontWeight: "800",
     letterSpacing: -0.3,
   },
   brandSubtitle: {
-    fontSize: 7,
+    fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1.4,
-    marginTop: 2,
+    letterSpacing: 1.5,
+    marginTop: 3,
   },
   content: {
     padding: 20,
@@ -571,19 +556,22 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   addButton: {
-    width: 43,
-    height: 43,
-    borderRadius: 14,
+    width: 44,
+    marginTop:20,
+    height: 44,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },
   tabContainer: {
     flexDirection: "row",
     marginBottom: 24,
-    padding: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 4,
+    gap: 8,
+  },
+  tabs: {
+    flexDirection: "row",
+    paddingHorizontal: 20,
+    gap: 8,
   },
   tab: {
     flex: 1,
@@ -591,7 +579,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 13,
     gap: 5,
   },
   tabText: {
@@ -610,10 +598,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   calendarCard: {
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 8,
+    borderRadius: 22,
     overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
   dayContainer: {
     width: 40,
@@ -661,11 +652,15 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   empty: {
-    padding: 25,
-    borderRadius: 18,
-    borderWidth: 1,
+    padding: 26,
+    borderRadius: 20,
     alignItems: "center",
     gap: 9,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 3,
   },
   emptyTitle: {
     fontSize: 15,
@@ -677,13 +672,17 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   scheduleCard: {
+    borderRadius: 20,
+    padding: 15,
+    marginBottom: 12,
     flexDirection: "row",
     alignItems: "center",
-    padding: 15,
-    borderRadius: 16,
-    borderWidth: 1,
-    marginBottom: 10,
     gap: 13,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
   },
   scheduleIcon: {
     width: 48,

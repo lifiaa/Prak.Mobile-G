@@ -8,10 +8,10 @@ import {
   Platform,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { usePets } from "../../context/PetContext";
-import { styles, themeColors } from "../../styles";
-import { useTheme } from "../../context/ThemeContext";
-import { showMessage } from "../../lib/notification";
+import { usePets } from "../../../context/PetContext";
+import { styles, themeColors } from "../../../styles";
+import { useTheme } from "../../../context/ThemeContext";
+import { showMessage } from "../../../lib/notification";
 
 export default function PetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();

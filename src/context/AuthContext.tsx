@@ -26,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     let authEventReceived = false;
 
+    // Mendengarkan perubahan status autentikasi realtime, menghentikan listener perubahn auth
+    // pengecekan mounted mencegah callback mengubah state ketika komponen sudah tdk terpasang
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {

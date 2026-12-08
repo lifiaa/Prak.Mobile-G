@@ -10,10 +10,12 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { styles, themeColors } from "../styles";
-import { useTheme } from "../context/ThemeContext";
-import { usePets } from "../context/PetContext";
-import { supabase } from "../lib/supabase";
+import { StyleSheet } from "react-native";
+import { themeColors } from "../../styles";
+import { useTheme } from "../../context/ThemeContext";
+import { usePets } from "../../context/PetContext";
+import { useAuth } from "../../context/AuthContext";
+import { supabase } from "../../lib/supabase";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type CareTask = {
@@ -57,6 +59,235 @@ const careTasks: CareTask[] = [
   },
 ];
 
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    minHeight: 76,
+  },
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  logo: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandName: {
+    fontSize: 21,
+    fontWeight: "900",
+    letterSpacing: -0.7,
+  },
+  themeControl: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingLeft: 9,
+    paddingRight: 2,
+    borderRadius: 20,
+  },
+  greeting: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 8,
+    marginBottom: 22,
+  },
+  greetingTitle: {
+    fontSize: 25,
+    lineHeight: 32,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+  },
+  greetingSubtitle: {
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 6,
+  },
+  hero: {
+    paddingHorizontal: 20,
+    paddingVertical: 22,
+    borderRadius: 24,
+    marginBottom: 20,
+    minHeight: 126,
+    justifyContent: "center",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  eyebrow: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.6,
+  },
+  description: {
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 7,
+  },
+  dashboard: {
+    padding: 18,
+    borderRadius: 22,
+    marginBottom: 16,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  statCard: {
+    flex: 1,
+    minHeight: 116,
+    borderRadius: 17,
+    padding: 14,
+    justifyContent: "center",
+  },
+  statNumber: {
+    fontSize: 25,
+    fontWeight: "900",
+    marginTop: 9,
+    letterSpacing: -0.6,
+  },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    marginTop: 3,
+  },
+  insight: {
+    padding: 18,
+    borderRadius: 22,
+    marginBottom: 10,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  insightHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  insightTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    marginRight: 6,
+  },
+  section: {
+    marginTop: 28,
+  },
+  upcomingCard: {
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  quickAccessHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  quickAccessDescription: {
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 5,
+  },
+  quickAccessBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: 12,
+  },
+  quickAccessGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 12,
+  },
+  quickAccessCard: {
+    width: "48.2%",
+    minHeight: 142,
+    borderRadius: 20,
+    padding: 14,
+    justifyContent: "space-between",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  quickAccessCardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 15,
+  },
+  quickAccessIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  quickAccessTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    marginBottom: 5,
+  },
+  quickAccessSubtitle: {
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 28,
+    paddingTop: 16,
+  },
+  footerText: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  systemStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+});
+
 const formatDate = (dateString: string) => {
   const [year, month, day] = dateString.split("-").map(Number);
   const date = new Date(year, month - 1, day);
@@ -74,6 +305,14 @@ export default function Home() {
   const { darkMode, toggleTheme } = useTheme();
   const theme = darkMode ? themeColors.dark : themeColors.light;
   const { pets } = usePets();
+
+  const { user } = useAuth();
+
+  const userName =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    user?.email?.split("@")[0] ||
+    "Pengguna";
 
   const [upcomingAppointments, setUpcomingAppointments] = useState<Appointment[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
@@ -164,28 +403,10 @@ export default function Home() {
 
   const quickActions = [
     {
-      title: "My Pets",
-      subtitle: "Kelola hewan peliharaan",
-      icon: "paw" as const,
-      onPress: () => router.push("/pets"),
-    },
-    {
-      title: "Schedule",
-      subtitle: "Jadwal perawatan hewan",
-      icon: "calendar-outline" as const,
-      onPress: () => router.push("/schedule"),
-    },
-    {
       title: "Notification",
       subtitle: "Atur pengingat perawatan hewan",
       icon: "notifications-outline" as const,
       onPress: () => router.push("/notification"),
-    },
-    {
-      title: "User Profile",
-      subtitle: "Hubungi dokter hewan",
-      icon: "call-outline" as const,
-      onPress: () => router.push("/profile"),
     },
     {
       title: "Telephony",
@@ -198,12 +419,6 @@ export default function Home() {
       subtitle: "Lihat lokasi perangkat saat ini",
       icon: "location-outline" as const,
       onPress: () => router.push("/location"),
-    },
-    {
-      title: "Add Pet",
-      subtitle: "Tambahkan hewan peliharaan",
-      icon: "add-circle-outline" as const,
-      onPress: () => router.push("/add-pet"),
     },
     {
       title: "Pet Explorer",
@@ -249,7 +464,7 @@ export default function Home() {
               paddingHorizontal: 20,
               paddingVertical: 12,
               backgroundColor: theme.background,
-              borderBottomColor: theme.border,
+              borderBottomWidth:0,
               zIndex: 10,
             },
           ]}
@@ -303,14 +518,12 @@ export default function Home() {
             <Pressable
               onPress={() => router.push("/profile")}
               style={({ pressed }) => ({
-                width: 44,
-                height: 44,
-                borderRadius: 15,
+                width: 42,
+                height: 42,
+                borderRadius: 21,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: darkMode ? "#24364B" : "#E2E8F0",
-                borderWidth: 1,
-                borderColor: theme.border,
+                backgroundColor: darkMode ? "#24364B" : "#E8EDF3",
                 opacity: pressed ? 0.7 : 1,
               })}
             >
@@ -326,62 +539,18 @@ export default function Home() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            padding: 20,
-            paddingBottom: 36,
+            paddingHorizontal: 18,
+            paddingTop: 18,
+            paddingBottom: 40,
           }}
         >
-          {/* GREETING */}
-          <View style={styles.greeting}>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={[
-                  styles.greetingTitle,
-                  { color: theme.text },
-                ]}
-              >
-                Halo, Momma! 👋
-              </Text>
-
-              <Text
-                style={[
-                  styles.greetingSubtitle,
-                  { color: theme.subtitle },
-                ]}
-              >
-                Hewan kesayanganmu sudah menunggu {"\n"}
-                untuk perawatan hari ini.
-              </Text>
-            </View>
-          </View>
-
           {/* HERO */}
-          <View style={styles.hero}>
-            <Text
-              style={[
-                styles.eyebrow,
-                { color: theme.accent },
-              ]}
-            >
-              SISTEM PETCARE / 01
-            </Text>
-
-            <Text
-              style={[
-                styles.description,
-                { color: theme.subtitle },
-              ]}
-            >
-              Perawatan tepat. Ikatan erat. Hewan lebih sehat.
-            </Text>
-          </View>
-
           {/* DASHBOARD DAN STATISTIK */}
           <View
             style={[
               styles.dashboard,
               {
                 backgroundColor: theme.card,
-                borderColor: theme.border,
               },
             ]}
           >
@@ -393,7 +562,7 @@ export default function Home() {
                     { color: theme.subtitle },
                   ]}
                 >
-                  RINGKASAN PETCARE
+                  RINGKASAN HARI INI
                 </Text>
 
                 <Text
@@ -402,7 +571,7 @@ export default function Home() {
                     { color: theme.text },
                   ]}
                 >
-                  Dashboard
+                  Dashboard {userName}
                 </Text>
               </View>
 
@@ -522,7 +691,6 @@ export default function Home() {
               styles.insight,
               {
                 backgroundColor: theme.card,
-                borderColor: theme.border,
               },
             ]}
           >
@@ -617,7 +785,6 @@ export default function Home() {
                     alignItems: "flex-start",
                     paddingVertical: 14,
                     borderTopWidth: 1,
-                    borderColor: theme.border,
                   }}
                 >
                   <View
@@ -736,9 +903,7 @@ export default function Home() {
                 flexDirection: "row",
                 alignItems: "center",
                 backgroundColor: theme.card,
-                borderColor: theme.border,
-                borderWidth: 1,
-                borderRadius: 18,
+                            borderRadius: 18,
                 padding: 16,
                 marginBottom: 28,
                 opacity: pressed ? 0.75 : 1,
@@ -832,7 +997,6 @@ export default function Home() {
                   styles.upcomingCard,
                   {
                     backgroundColor: theme.card,
-                    borderColor: theme.border,
                     padding: 18,
                   },
                 ]}
@@ -876,15 +1040,6 @@ export default function Home() {
 
                 if (!pet) return null;
 
-                const petImage =
-                  appointment.petId === "aya"
-                    ? require("../../assets/cats/aya.jpeg")
-                    : appointment.petId === "loopy"
-                      ? require("../../assets/cats/loopy.jpeg")
-                      : appointment.petId === "milo"
-                        ? require("../../assets/cats/milo.jpeg")
-                        : null;
-
                 const isGrooming = appointment.title
                   .toLowerCase()
                   .includes("grooming");
@@ -896,7 +1051,6 @@ export default function Home() {
                       styles.upcomingCard,
                       {
                         backgroundColor: theme.card,
-                        borderColor: theme.border,
                         padding: 16,
                         marginBottom: 12,
                         flexDirection: "row",
@@ -904,9 +1058,9 @@ export default function Home() {
                       },
                     ]}
                   >
-                    {petImage ? (
+                    {pet.image ? (
                       <Image
-                        source={petImage}
+                        source={pet.image}
                         resizeMode="cover"
                         style={{
                           width: 64,
@@ -1041,90 +1195,57 @@ export default function Home() {
 
           {/* QUICK ACCESS */}
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View>
-                <Text
-                  style={[
-                    styles.sectionTitle,
-                    { color: theme.text },
-                  ]}
-                >
+            <View style={styles.quickAccessHeading}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.eyebrow, { color: theme.subtitle }]}>
+                  NAVIGASI PETCARE
+                </Text>
+                <Text style={[styles.sectionTitle, { color: theme.text, marginTop: 5 }]}>
                   Quick Access
                 </Text>
-
-                <Text
-                  style={[
-                    styles.description,
-                    { color: theme.subtitle },
-                  ]}
-                >
-                  Semua kebutuhan dalam satu tempat
+                <Text style={[styles.quickAccessDescription, { color: theme.subtitle }]}>
+                  Akses fitur utama dengan lebih cepat
                 </Text>
               </View>
-
-              <Ionicons
-                name="arrow-forward-circle-outline"
-                size={25}
-                color={theme.accent}
-              />
+              <View style={[styles.quickAccessBadge, { backgroundColor: darkMode ? "#24364B" : "#E2EAF3" }]}>
+                <Ionicons name="grid-outline" size={21} color={theme.accent} />
+              </View>
             </View>
 
-            <View style={styles.actionList}>
-              {quickActions.map((action) => (
+            <View style={styles.quickAccessGrid}>
+              {quickActions.map((action, index) => (
                 <Pressable
                   key={action.title}
                   onPress={action.onPress}
                   style={({ pressed }) => [
-                    styles.actionCard,
+                    styles.quickAccessCard,
                     {
                       backgroundColor: theme.card,
-                      borderColor: theme.border,
-                      opacity: pressed ? 0.75 : 1,
+                      opacity: pressed ? 0.78 : 1,
+                      transform: [{ scale: pressed ? 0.98 : 1 }],
                     },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.actionIconContainer,
-                      {
-                        backgroundColor: darkMode
-                          ? "#24364B"
-                          : "#E2E8F0",
-                      },
-                    ]}
+                  <View style={styles.quickAccessCardTop}>
+                    <View
+                      style={[
+                        styles.quickAccessIcon,
+                        { backgroundColor: darkMode ? "#263B55" : "#E8EEF5" },
+                      ]}
+                    >
+                      <Ionicons name={action.icon} size={23} color={theme.accent} />
+                    </View>
+                    <Ionicons name="arrow-forward" size={17} color={theme.subtitle} />
+                  </View>
+                  <Text style={[styles.quickAccessTitle, { color: theme.text }]}>
+                    {action.title}
+                  </Text>
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.quickAccessSubtitle, { color: theme.subtitle }]}
                   >
-                    <Ionicons
-                      name={action.icon}
-                      size={23}
-                      color={theme.accent}
-                    />
-                  </View>
-
-                  <View style={styles.actionTextContainer}>
-                    <Text
-                      style={[
-                        styles.actionTitle,
-                        { color: theme.text },
-                      ]}
-                    >
-                      {action.title}
-                    </Text>
-
-                    <Text
-                      style={[
-                        styles.actionSubtitle,
-                        { color: theme.subtitle },
-                      ]}
-                    >
-                      {action.subtitle}
-                    </Text>
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={19}
-                    color={theme.subtitle}
-                  />
+                    {action.subtitle}
+                  </Text>
                 </Pressable>
               ))}
             </View>
