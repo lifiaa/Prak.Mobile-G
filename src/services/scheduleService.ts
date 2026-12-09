@@ -6,6 +6,10 @@ import type {
   UpdateScheduleInput,
   ScheduleFilters,
 } from "../types/schedule";
+import {
+  syncScheduleNotifications,
+  cancelPetReminders,
+} from "./notificationService";
 
 const getCurrentUserId = async (): Promise<string> => {
   const {
@@ -22,6 +26,28 @@ const getCurrentUserId = async (): Promise<string> => {
   }
 
   return user.id;
+};
+
+// Menjadwalkan notifikasi tanpa menggagalkan penyimpanan jadwal.
+const syncNotificationsSafely = async (
+  schedule: CareSchedule
+) => {
+  try {
+    await syncScheduleNotifications(schedule);
+  } catch (error) {
+    console.warn("Gagal menjadwalkan notifikasi:", error);
+  }
+};
+
+// Membatalkan notifikasi tanpa menggagalkan perubahan jadwal.
+const cancelNotificationsSafely = async (
+  scheduleId: string
+) => {
+  try {
+    await cancelPetReminders(scheduleId);
+  } catch (error) {
+    console.warn("Gagal membatalkan notifikasi:", error);
+  }
 };
 
 export const getSchedules = async (
@@ -145,7 +171,11 @@ export const createSchedule = async (
     }
   }
 
-  return getScheduleById(data.id);
+  const newSchedule = await getScheduleById(data.id);
+
+  await syncNotificationsSafely(newSchedule);
+
+  return newSchedule;
 };
 
 export const updateSchedule = async (
@@ -161,7 +191,11 @@ export const updateSchedule = async (
     throw error;
   }
 
-  return getScheduleById(scheduleId);
+  const updatedSchedule = await getScheduleById(scheduleId);
+
+  await syncNotificationsSafely(updatedSchedule);
+
+  return updatedSchedule;
 };
 
 export const updateScheduleReminders = async (
@@ -177,24 +211,26 @@ export const updateScheduleReminders = async (
     throw deleteError;
   }
 
-  if (!reminders || reminders.length === 0) {
-    return;
+  if (reminders && reminders.length > 0) {
+    const reminderData = reminders.map((reminder) => ({
+      schedule_id: scheduleId,
+      days_before: reminder.days_before,
+      reminder_time: reminder.reminder_time ?? "09:00:00",
+      is_enabled: reminder.is_enabled ?? true,
+    }));
+
+    const { error: insertError } = await supabase
+      .from("care_reminders")
+      .insert(reminderData);
+
+    if (insertError) {
+      throw insertError;
+    }
   }
 
-  const reminderData = reminders.map((reminder) => ({
-    schedule_id: scheduleId,
-    days_before: reminder.days_before,
-    reminder_time: reminder.reminder_time ?? "09:00:00",
-    is_enabled: reminder.is_enabled ?? true,
-  }));
+  const updatedSchedule = await getScheduleById(scheduleId);
 
-  const { error: insertError } = await supabase
-    .from("care_reminders")
-    .insert(reminderData);
-
-  if (insertError) {
-    throw insertError;
-  }
+  await syncNotificationsSafely(updatedSchedule);
 };
 
 export const completeSchedule = async (
@@ -212,8 +248,11 @@ export const completeSchedule = async (
     throw error;
   }
 
+  await cancelNotificationsSafely(scheduleId);
+
   return data as CareSchedule;
 };
+
 
 export const cancelSchedule = async (
   scheduleId: string
@@ -227,6 +266,8 @@ export const cancelSchedule = async (
   if (error) {
     throw error;
   }
+
+  await cancelNotificationsSafely(scheduleId);
 };
 
 export const deleteSchedule = async (
@@ -240,6 +281,8 @@ export const deleteSchedule = async (
   if (error) {
     throw error;
   }
+
+  await cancelNotificationsSafely(scheduleId);
 };
 
 export const getCareHistories = async (

@@ -12,7 +12,14 @@ import { uploadPetImage } from "../lib/petImage";
 
 interface PetContextType {
   pets: Pet[];
-  addPet: (pet: Pet) => Promise<void>;
+  addPet: (
+    pet: Pet,
+    imageOptions?: {
+      base64?: string | null;
+      mimeType?: string | null;
+      fileName?: string | null;
+    }
+) => Promise<void>;
   updatePet: (id: string, pet: Partial<Pet>) => Promise<void>;
   deletePet: (id: string) => Promise<void>;
   isLoading: boolean;
@@ -203,7 +210,14 @@ export function PetProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.id]);
 
-  const addPet = async (pet: Pet) => {
+    const addPet = async (
+      pet: Pet,
+      imageOptions?: {
+        base64?: string | null;
+        mimeType?: string | null;
+        fileName?: string | null;
+      }
+    ) => {
     if (!user) {
       throw new Error("Pengguna belum login.");
     }
@@ -214,6 +228,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     if (imageUri && isLocalImage(imageUri)) {
       imageUrl = await uploadPetImage({
         uri: imageUri,
+        ...imageOptions
       });
     }
 

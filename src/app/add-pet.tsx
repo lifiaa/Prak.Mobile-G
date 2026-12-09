@@ -34,6 +34,9 @@ export default function AddPet() {
   const [breed, setBreed] = useState("");
   const [age, setAge] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImageBase64, setSelectedImageBase64] = useState<string | null>(null);
+const [selectedImageMimeType, setSelectedImageMimeType] = useState<string | null>(null);
+const [selectedImageFileName, setSelectedImageFileName] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleBack = () => {
@@ -43,6 +46,7 @@ export default function AddPet() {
       router.replace("/");
     }
   };
+
 
   const handlePickImage = async () => {
     try {
@@ -62,16 +66,23 @@ export default function AddPet() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
       });
 
       if (!result.canceled && result.assets.length > 0) {
-        setSelectedImage(result.assets[0].uri);
+        const asset = result.assets[0];
+
+        setSelectedImage(asset.uri);
+        setSelectedImageBase64(asset.base64 ?? null);
+        setSelectedImageMimeType(asset.mimeType ?? null);
+        setSelectedImageFileName(asset.fileName ?? null);
       }
     } catch (error) {
       console.error("Gagal memilih foto:", error);
       showMessage("Gagal", "Tidak dapat membuka galeri foto.");
     }
   };
+
 
   const handleSubmit = async () => {
     if (isSaving) return;
@@ -151,7 +162,11 @@ export default function AddPet() {
     try {
       setIsSaving(true);
 
-      await addPet(newPet);
+      await addPet(newPet, {  base64: selectedImageBase64,
+  mimeType: selectedImageMimeType,
+  fileName: selectedImageFileName,}
+
+      );
 
       showMessage("Berhasil", "Hewan berhasil ditambahkan!");
       router.replace("/pets");

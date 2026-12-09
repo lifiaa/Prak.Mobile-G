@@ -13,33 +13,47 @@ import {
   requestNotificationPermission,
   schedulePetReminder,
 } from "../services/notificationService";
+import * as Haptics from "expo-haptics";
 
 export default function NotificationScreen() {
   const [loading, setLoading] = useState(false);
 
-  const handleReminder = async () => {
+    const handleReminder = async () => {
+      try {
+        setLoading(true);
+
+        await schedulePetReminder(
+          "Pengingat PetCare+ 🐾",
+          "Jangan lupa merawat hewan peliharaanmu hari ini!",
+          10
+        );
+
+        Alert.alert(
+          "Berhasil",
+          "Notifikasi akan muncul dalam 10 detik dengan suara dan getaran."
+        );
+      } catch (error) {
+        Alert.alert(
+          "Gagal",
+          error instanceof Error ? error.message : "Terjadi kesalahan."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const handleTestHaptics = async () => {
     try {
-      setLoading(true);
-
-      await requestNotificationPermission();
-
-      await schedulePetReminder(
-        "Pengingat PetCare 🐾",
-        "Jangan lupa merawat hewan peliharaanmu hari ini!",
-        10
+      await Haptics.impactAsync(
+        Haptics.ImpactFeedbackStyle.Heavy
       );
 
-      Alert.alert(
-        "Berhasil",
-        "Pengingat berhasil dijadwalkan dalam 10 detik."
-      );
+      Alert.alert("Berhasil", "Haptics berhasil dipanggil.");
     } catch (error) {
       Alert.alert(
-        "Gagal",
-        error instanceof Error ? error.message : "Terjadi kesalahan."
+        "Haptics Error",
+        error instanceof Error ? error.message : "Gagal menjalankan Haptics."
       );
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -91,6 +105,15 @@ export default function NotificationScreen() {
               </Text>
             </>
           )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleTestHaptics}
+        >
+          <Text style={styles.buttonText}>
+            Tes Getaran
+          </Text>
         </TouchableOpacity>
 
         <Text style={styles.note}>
