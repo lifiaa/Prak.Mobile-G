@@ -36,7 +36,13 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "PetCare+ membutuhkan akses kontak untuk membantu menghubungi dokter hewan."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

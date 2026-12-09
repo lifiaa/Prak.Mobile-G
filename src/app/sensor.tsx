@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Accelerometer } from "expo-sensors";
@@ -10,21 +11,47 @@ export default function SensorScreen() {
   });
 
   const [available, setAvailable] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let subscription: ReturnType<typeof Accelerometer.addListener>;
+    let subscription: ReturnType<
+      typeof Accelerometer.addListener
+    > | null = null;
 
-    Accelerometer.isAvailableAsync().then((result) => {
-      setAvailable(result);
+    let isActive = true;
 
-      if (result) {
+    const startSensor = async () => {
+      try {
+        const result = await Accelerometer.isAvailableAsync();
+
+        // Pastikan komponen masih aktif
+        if (!isActive) return;
+
+        setAvailable(result);
+
+        if (!result) return;
+
         Accelerometer.setUpdateInterval(500);
 
-        subscription = Accelerometer.addListener(setData);
+        subscription = Accelerometer.addListener((measurement) => {
+          if (isActive) {
+            setData(measurement);
+          }
+        });
+      } catch (err) {
+        console.error("Gagal mengakses sensor:", err);
+
+        if (isActive) {
+          setAvailable(false);
+          setError("Terjadi kesalahan saat mengakses accelerometer.");
+        }
       }
-    });
+    };
+
+    startSensor();
 
     return () => {
+      isActive = false;
       subscription?.remove();
     };
   }, []);
@@ -36,12 +63,25 @@ export default function SensorScreen() {
 
       {available === null ? (
         <Text>Memeriksa sensor...</Text>
+      ) : error ? (
+        <Text>{error}</Text>
       ) : available ? (
         <>
-          <Text>Sensor berhasil diaktifkan</Text>
-          <Text>X: {data.x.toFixed(3)}</Text>
-          <Text>Y: {data.y.toFixed(3)}</Text>
-          <Text>Z: {data.z.toFixed(3)}</Text>
+          <Text style={styles.status}>
+            Sensor berhasil diaktifkan
+          </Text>
+
+          <View style={styles.dataContainer}>
+            <Text style={styles.dataText}>
+              X: {data.x.toFixed(3)}
+            </Text>
+            <Text style={styles.dataText}>
+              Y: {data.y.toFixed(3)}
+            </Text>
+            <Text style={styles.dataText}>
+              Z: {data.z.toFixed(3)}
+            </Text>
+          </View>
         </>
       ) : (
         <Text>Accelerometer tidak tersedia</Text>
@@ -64,5 +104,20 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 18,
+  },
+  status: {
+    color: "green",
+    fontWeight: "600",
+  },
+  dataContainer: {
+    gap: 10,
+    padding: 20,
+    borderRadius: 12,
+    backgroundColor: "#F1F5F9",
+  },
+  dataText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#263B55",
   },
 });

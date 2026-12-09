@@ -185,48 +185,57 @@ export default function AddScheduleScreen() {
       return;
     }
 
-    try {
-      setSaving(true);
+    
+try {
+  setSaving(true);
 
-      await createSchedule({
-        pet_id: selectedPet.id,
-        title: title.trim(),
-        category,
-        schedule_date: scheduleDate,
-        schedule_time: scheduleTime
-          ? `${scheduleTime}:00`
-          : null,
-        location: location.trim() || null,
-        notes: notes.trim() || null,
-        recurrence_frequency: recurrence,
-        recurrence_interval: 1,
-        reminders: reminders.map((days) => ({
-          days_before: days,
-          reminder_time: "09:00:00",
-          is_enabled: true,
-        })),
-      });
-      await Haptics.notificationAsync(
-        Haptics.NotificationFeedbackType.Success
-      );
-      showMessage(
-        "Berhasil",
-        "Jadwal perawatan berhasil dibuat.",
-        () => router.replace("../schedule")
-      );
-    } catch (error) {
-      console.error("Gagal membuat jadwal:", error);
+  await createSchedule({
+    pet_id: selectedPet.id,
+    title: title.trim(),
+    category,
+    schedule_date: scheduleDate,
+    schedule_time: scheduleTime
+      ? `${scheduleTime}:00`
+      : null,
+    location: location.trim() || null,
+    notes: notes.trim() || null,
+    recurrence_frequency: recurrence,
+    recurrence_interval: 1,
+    reminders: reminders.map((days) => ({
+      days_before: days,
+      reminder_time: "09:00:00",
+      is_enabled: true,
+    })),
+  });
 
-      showMessage(
-        "Gagal",
-        error instanceof Error
-          ? error.message
-          : "Jadwal tidak berhasil disimpan."
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  // Feedback getaran setelah jadwal berhasil disimpan
+  try {
+    await Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success
+    );
+  } catch (hapticsError) {
+    console.warn("Haptics tidak tersedia:", hapticsError);
+  }
+
+  showMessage(
+    "Berhasil",
+    "Jadwal perawatan berhasil dibuat.",
+    () => router.replace("../schedule")
+  );
+} catch (error) {
+  console.error("Gagal membuat jadwal:", error);
+
+  showMessage(
+    "Gagal",
+    error instanceof Error
+      ? error.message
+      : "Jadwal tidak berhasil disimpan."
+  );
+} finally {
+  setSaving(false);
+}
+};
+
 
   const inputStyle = [
     styles.input,
@@ -629,6 +638,7 @@ export default function AddScheduleScreen() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
