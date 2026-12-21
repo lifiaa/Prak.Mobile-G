@@ -155,8 +155,8 @@ Dependencies Tambahan — Modul 6
 
 Untuk mendukung implementasi fitur Modul 6, PetCare juga menggunakan beberapa package berikut:
 
-```bash
 Push Notification & Local Notification
+```bash
 npx expo install expo-notifications expo-device expo-constants
 ```
 
@@ -270,6 +270,24 @@ NOTIFY pgrst, 'reload schema';
 ## 🧩 Implementasi Custom & Pre-built Async Function
 
 Pada aplikasi PetCare, penerapan Custom dan Pre-built Async Function diimplementasikan pada fitur Dark Mode menggunakan AsyncStorage.
+
+### Firebase Configuration (Google Services)
+
+PetCare juga menggunakan Firebase untuk mendukung konfigurasi layanan Push Notification pada platform Android melalui Firebase Cloud Messaging (FCM).
+
+Integrasi ini merupakan bagian dari implementasi Modul 6.
+
+File konfigurasi Firebase yang digunakan:
+`google-services.json`
+
+File tersebut diperoleh melalui Firebase Console setelah aplikasi Android didaftarkan pada project Firebase.
+
+Langkah Konfigurasi
+1. Membuat atau menggunakan project Firebase.
+2. Mendaftarkan aplikasi Android menggunakan Android package name yang sesuai.
+3. Mengunduh file "google-services.json" dari Firebase Console.
+4. Meletakkan file tersebut pada direktori utama project.
+5. Menghubungkan konfigurasi Google Services dengan konfigurasi Expo Android.
 
 ### Custom Async Function
 
