@@ -151,6 +151,31 @@ Jika menggunakan Supabase:
 npm install @supabase/supabase-js
 ```
 
+Dependencies Tambahan — Modul 6
+
+Untuk mendukung implementasi fitur Modul 6, PetCare juga menggunakan beberapa package berikut:
+
+```bash
+Push Notification & Local Notification
+npx expo install expo-notifications expo-device expo-constants
+```
+
+Haptic Feedback
+```bash
+npx expo install expo-haptics
+```
+
+Secure Storage
+```bash
+npx expo install expo-secure-store
+```
+
+Camera & Media Library
+```bash
+npx expo install expo-camera expo-media-library expo-image-picker
+```
+
+Catatan: Package di atas digunakan untuk mendukung registrasi push token, pengelolaan notifikasi, haptic feedback, penyimpanan data sensitif, serta akses kamera dan galeri. Beberapa package mungkin sudah tercantum pada dependencies project.
 Tidak perlu menginstal ulang package yang sudah tersedia di project.
 
 ### 3. Konfigurasi Environment
