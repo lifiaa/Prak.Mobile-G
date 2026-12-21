@@ -110,7 +110,6 @@ Prak.Mobile-G/
 └── .gitignore
 ```
 
-*Catatan: Struktur di atas merupakan gambaran direktori utama. Sesuaikan nama atau lokasi file dengan struktur project aktual.*
 
 ## ⚙️ Instalasi dan Persiapan
 
