@@ -1,11 +1,10 @@
-
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import type { CareSchedule } from "../types/schedule";
 
 const REMINDER_CHANNEL_ID = "petcare-reminders-v2";
 
-// Mengatur tampilan notifikasi saat aplikasi sedang terbuka.
+// Menentukan tampilan notifikasi ketika aplikasi sedang terbuka.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -15,7 +14,8 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Menyiapkan channel Android agar notifikasi memiliki suara dan getaran.
+// Menyiapkan channel Android. Tidak menetapkan sound custom.
+// Android akan menggunakan suara default sistem.
 const setupNotificationChannel = async () => {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync(
@@ -25,7 +25,6 @@ const setupNotificationChannel = async () => {
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
         enableVibrate: true,
-        sound: "default",
         enableLights: true,
         lightColor: "#F2949C",
       }
@@ -33,8 +32,9 @@ const setupNotificationChannel = async () => {
   }
 };
 
-// Meminta izin notifikasi dari pengguna.
 export const requestNotificationPermission = async () => {
+  await setupNotificationChannel();
+
   const { status: existingStatus } =
     await Notifications.getPermissionsAsync();
 
@@ -52,7 +52,6 @@ export const requestNotificationPermission = async () => {
   }
 };
 
-// Notifikasi tes setelah beberapa detik.
 export const schedulePetReminder = async (
   title: string,
   body: string,
@@ -64,19 +63,18 @@ export const schedulePetReminder = async (
     content: {
       title,
       body,
-      sound: "default",
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds,
+      ...(Platform.OS === "android"
+        ? { channelId: REMINDER_CHANNEL_ID }
+        : {}),
     },
   });
 };
 
-// Membatalkan semua notifikasi yang terkait dengan satu jadwal.
-export const cancelPetReminders = async (
-  scheduleId: string
-) => {
+export const cancelPetReminders = async (scheduleId: string) => {
   const scheduledNotifications =
     await Notifications.getAllScheduledNotificationsAsync();
 
@@ -94,16 +92,17 @@ export const cancelPetReminders = async (
   );
 };
 
-// Menjadwalkan notifikasi berdasarkan tanggal dan jam pengingat.
 export const syncScheduleNotifications = async (
   schedule: CareSchedule
 ) => {
-  // Hapus pengingat lama agar tidak terjadi notifikasi ganda.
   await cancelPetReminders(schedule.id);
 
-  const reminders = schedule.care_reminders ?? [];
+  // Jangan menjadwalkan notifikasi untuk jadwal yang sudah tidak aktif.
+  if (schedule.status && schedule.status !== "scheduled") {
+    return;
+  }
 
-  const activeReminders = reminders.filter(
+  const activeReminders = (schedule.care_reminders ?? []).filter(
     (reminder) => reminder.is_enabled
   );
 
@@ -118,35 +117,45 @@ export const syncScheduleNotifications = async (
     .map(Number);
 
   for (const reminder of activeReminders) {
-    const [hours, minutes, seconds] = reminder.reminder_time
-      .split(":")
-      .map(Number);
-
-    // Menghitung tanggal pengingat: H-7, H-2, H-1, atau Hari-H.
-    const reminderDate = new Date(
+    const eventDate = new Date(
       year,
       month - 1,
-      day - reminder.days_before,
-      hours,
-      minutes,
-      seconds || 0
+      day,
+      schedule.schedule_time
+        ? Number(schedule.schedule_time.slice(0, 2))
+        : 9,
+      schedule.schedule_time
+        ? Number(schedule.schedule_time.slice(3, 5))
+        : 0,
+      0
     );
 
-    // Lewati pengingat yang waktunya sudah lewat.
+    const offsetMinutes =
+      typeof reminder.offset_minutes === "number"
+        ? reminder.offset_minutes
+        : reminder.days_before * 24 * 60;
+
+    const reminderDate = new Date(
+      eventDate.getTime() - offsetMinutes * 60 * 1000
+    );
+
     if (reminderDate.getTime() <= Date.now()) {
       continue;
     }
 
     const reminderLabel =
-      reminder.days_before === 0
-        ? "Hari ini"
-        : `${reminder.days_before} hari lagi`;
+      offsetMinutes === 0
+        ? "Saat jadwal dimulai"
+        : offsetMinutes < 60
+          ? `${offsetMinutes} menit sebelum jadwal`
+          : offsetMinutes < 1440
+            ? `${offsetMinutes / 60} jam sebelum jadwal`
+            : `${offsetMinutes / 1440} hari sebelum jadwal`;
 
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "Pengingat Jadwal PetCare+ 🐾",
         body: `${schedule.title} — ${reminderLabel}. Jangan lupa, ya!`,
-        sound: "default",
         data: {
           scheduleId: schedule.id,
         },
@@ -154,6 +163,9 @@ export const syncScheduleNotifications = async (
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminderDate,
+        ...(Platform.OS === "android"
+          ? { channelId: REMINDER_CHANNEL_ID }
+          : {}),
       },
     });
   }

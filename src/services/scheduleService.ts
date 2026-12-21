@@ -153,6 +153,7 @@ export const createSchedule = async (
     const reminderData = reminders.map((reminder) => ({
       schedule_id: data.id,
       days_before: reminder.days_before,
+      offset_minutes: reminder.offset_minutes ?? reminder.days_before * 1440,
       reminder_time: reminder.reminder_time ?? "09:00:00",
       is_enabled: reminder.is_enabled ?? true,
     }));
@@ -215,6 +216,7 @@ export const updateScheduleReminders = async (
     const reminderData = reminders.map((reminder) => ({
       schedule_id: scheduleId,
       days_before: reminder.days_before,
+      offset_minutes: reminder.offset_minutes ?? reminder.days_before * 1440,
       reminder_time: reminder.reminder_time ?? "09:00:00",
       is_enabled: reminder.is_enabled ?? true,
     }));

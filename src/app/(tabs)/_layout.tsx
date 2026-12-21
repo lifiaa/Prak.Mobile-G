@@ -77,6 +77,20 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
+        name="camera"
+        options={{
+          title: "Camera",
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "camera" : "camera-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
@@ -89,6 +103,7 @@ export default function TabsLayout() {
           ),
         }}
       />
+      
     </Tabs>
   );
 }

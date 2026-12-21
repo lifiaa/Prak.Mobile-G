@@ -11,6 +11,7 @@ export interface CareReminder {
   id: string;
   schedule_id: string;
   days_before: number;
+  offset_minutes?: number;
   reminder_time: string;
   is_enabled: boolean;
   created_at: string;
@@ -53,6 +54,7 @@ export interface CareHistory {
 
 export interface CreateReminderInput {
   days_before: number;
+  offset_minutes?: number;
   reminder_time?: string;
   is_enabled?: boolean;
 }

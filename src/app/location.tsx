@@ -19,6 +19,7 @@ import { getCurrentLocation } from "../services/locationService";
 type LocationCoordinates = {
   latitude: number;
   longitude: number;
+  accuracy?: number | null;
 };
 
 export default function LocationScreen() {
@@ -232,7 +233,7 @@ export default function LocationScreen() {
                   color={darkMode ? "#A9C9EC" : "#263B55"}
                 />
               </View>
-
+                
               <View style={styles.resultHeaderText}>
                 <Text style={[styles.resultTitle, { color: theme.text }]}>
                   Lokasi Berhasil Ditemukan
@@ -246,6 +247,13 @@ export default function LocationScreen() {
 
               <View style={styles.accuracyBadge}>
                 <Text style={styles.accuracyText}>GPS</Text>
+              </View>
+              <View style={styles.accuracyBadge}>
+                <Text style={styles.accuracyText}>
+                  {location.accuracy != null
+                    ? `${location.accuracy.toFixed(1)} m`
+                    : "N/A"}
+                </Text>
               </View>
             </View>
 
@@ -294,6 +302,32 @@ export default function LocationScreen() {
 
               <Text style={[styles.coordinateValue, { color: theme.text }]}>
                 {formatCoordinate(location.longitude)}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.coordinateRow,
+                { borderTopColor: theme.border },
+              ]}
+            >
+              <View style={styles.coordinateLabel}>
+                <Ionicons
+                  name="arrow-forward-outline"
+                  size={17}
+                  color={theme.subtitle}
+                />
+                <Text
+                  style={[styles.coordinateName, { color: theme.subtitle }]}
+                >
+                  Accuracy
+                </Text>
+              </View>
+
+              <Text style={[styles.coordinateValue, { color: theme.text }]}>
+                {location.accuracy != null
+                  ? `± ${location.accuracy.toFixed(1)} meter`
+                  : "Tidak tersedia"}
               </Text>
             </View>
           </View>

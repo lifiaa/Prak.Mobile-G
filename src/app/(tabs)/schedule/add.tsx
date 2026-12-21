@@ -28,10 +28,10 @@ const categories = [
 ];
 
 const reminderOptions = [
-  { days: 7, label: "H-7" },
-  { days: 2, label: "H-2" },
-  { days: 1, label: "H-1" },
-  { days: 0, label: "Hari-H" },
+  { minutes: 10, label: "10 menit" },
+  { minutes: 30, label: "30 menit" },
+  { minutes: 60, label: "1 jam" },
+  { minutes: 1440, label: "1 hari" },
 ];
 
 const recurrenceOptions: {
@@ -91,7 +91,7 @@ export default function AddScheduleScreen() {
   const [notes, setNotes] = useState("");
   const [recurrence, setRecurrence] =
     useState<RecurrenceFrequency>("none");
-  const [reminders, setReminders] = useState<number[]>([7, 2, 1, 0]);
+  const [reminders, setReminders] = useState<number[]>([30]);
   const [saving, setSaving] = useState(false);
 
   const colors = {
@@ -105,11 +105,11 @@ export default function AddScheduleScreen() {
     input: darkMode ? "#172438" : "#F8FAFC",
   };
 
-  const toggleReminder = (days: number) => {
+  const toggleReminder = (minutes: number) => {
     setReminders((current) =>
-      current.includes(days)
-        ? current.filter((item) => item !== days)
-        : [...current, days]
+      current.includes(minutes)
+        ? current.filter((item) => item !== minutes)
+        : [...current, minutes]
     );
   };
 
@@ -201,8 +201,10 @@ export default function AddScheduleScreen() {
       notes: notes.trim() || null,
       recurrence_frequency: recurrence,
       recurrence_interval: 1,
-      reminders: reminders.map((days) => ({
-        days_before: days,
+      reminders: reminders.map((minutes) => ({
+        // days_before dipertahankan untuk kompatibilitas data lama.
+        days_before: Math.floor(minutes / 1440),
+        offset_minutes: minutes,
         reminder_time: "09:00:00",
         is_enabled: true,
       })),
@@ -515,17 +517,17 @@ export default function AddScheduleScreen() {
         </Text>
 
         <Text style={[styles.helper, { color: colors.subtitle }]}>
-          Pilih kapan kamu ingin diingatkan sebelum jadwal.
+          Aktifkan satu atau beberapa pengingat. Notifikasi akan dikirim sebelum waktu agenda dimulai.
         </Text>
 
         <View style={styles.reminderContainer}>
           {reminderOptions.map((option) => {
-            const selected = reminders.includes(option.days);
+            const selected = reminders.includes(option.minutes);
 
             return (
               <Pressable
-                key={option.days}
-                onPress={() => toggleReminder(option.days)}
+                key={option.minutes}
+                onPress={() => toggleReminder(option.minutes)}
                 style={[
                   styles.reminderOption,
                   {

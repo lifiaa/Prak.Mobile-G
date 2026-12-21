@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.lifiaaa.petCare"
+      "package": "com.lifiaaa.petCare",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -36,7 +37,13 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#263F73",
+          "defaultChannel": "default"
+        }
+      ],
       [
         "expo-contacts",
         {

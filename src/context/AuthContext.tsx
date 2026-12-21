@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -8,6 +7,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { registerForPushNotifications } from "../lib/pushNotifications";
 
 interface AuthContextType {
   session: Session | null;
@@ -25,9 +25,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     let authEventReceived = false;
+    let registeredUserId: string | null = null;
 
-    // Mendengarkan perubahan status autentikasi realtime, menghentikan listener perubahn auth
-    // pengecekan mounted mencegah callback mengubah state ketika komponen sudah tdk terpasang
+    const registerToken = async (userId: string) => {
+      if (registeredUserId === userId) return;
+
+      registeredUserId = userId;
+
+      try {
+        await registerForPushNotifications();
+      } catch (error) {
+        registeredUserId = null;
+        console.warn("Pendaftaran push token gagal:", error);
+      }
+    };
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
@@ -36,6 +48,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authEventReceived = true;
       setSession(newSession);
       setIsLoading(false);
+
+      if (newSession?.user) {
+        const userId = newSession.user.id;
+
+        setTimeout(() => {
+          if (mounted) {
+            registerToken(userId);
+          }
+        }, 0);
+      } else {
+        registeredUserId = null;
+      }
     });
 
     const initializeAuth = async () => {
@@ -48,6 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error("Gagal memuat session:", error.message);
         } else if (!authEventReceived) {
           setSession(data.session);
+
+          if (data.session?.user) {
+            registerToken(data.session.user.id);
+          }
         }
       } catch (error) {
         console.error("Gagal menginisialisasi autentikasi:", error);

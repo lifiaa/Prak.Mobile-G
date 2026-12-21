@@ -239,6 +239,15 @@ export default function ScheduleScreen() {
           })}
         </View>
 
+        <Pressable
+          onPress={() => router.push("/reminders")}
+          style={[styles.reminderShortcut, { backgroundColor: colors.card, borderColor: colors.border }]}
+        >
+          <Ionicons name="notifications-outline" size={18} color={colors.primary} />
+          <Text style={[styles.reminderShortcutText, { color: colors.text }]}>Pengingat Mandiri</Text>
+          <Ionicons name="chevron-forward" size={17} color={colors.subtitle} />
+        </Pressable>
+
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Calendar
@@ -585,6 +594,20 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 11,
     fontWeight: "700",
+  },
+  reminderShortcut: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 20,
+  },
+  reminderShortcutText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "800",
   },
   sectionHeader: {
     marginBottom: 14,
