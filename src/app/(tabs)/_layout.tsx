@@ -89,6 +89,20 @@ export default function TabsLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="new"
+        options={{
+          title: "New",
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "folder" : "folder-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
       
       <Tabs.Screen
         name="profile"

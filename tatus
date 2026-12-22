@@ -1,0 +1,12 @@
+* [33m707ba62[m[33m ([m[1;31morigin/development[m[33m, [m[1;32mdevelopment[m[33m)[m feat(notification): implement push notification and reminder system
+* [33m493ad86[m Integrate push notifications and haptics
+* [33m1ffeaee[m Add contacts integration to telephony feature n abit revision
+* [33m8089dae[m[33m ([m[1;32mbackup-sebelum-pull[m[33m)[m Update Haptics,  UI Home, Schedule, and My Pets
+*   [33m970ef2f[m[33m ([m[1;31morigin/master[m[33m)[m Merge pull request #3 from lifiaa/development
+[32m|[m[33m\[m  
+[32m|[m * [33mb767f37[m feat: add schedule, pet_image & location
+* [33m|[m [33m8ead4e4[m Merge development into master
+[34m|[m[33m\[m[33m|[m 
+[34m|[m * [33m9535db3[m Update authentication and notification features
+[34m|[m * [33m30059a3[m Delete .env
+* [35m|[m [33m62eea44[m smoll fixing

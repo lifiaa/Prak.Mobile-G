@@ -1,5 +1,9 @@
-import { Stack, Redirect, useSegments } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import {
+  Stack,
+  useSegments,
+  useRouter,
+} from "expo-router";
+import { useEffect } from "react";
 import { ThemeProvider } from "../context/ThemeContext";
 import { PetProvider } from "../context/PetContext";
 import { AuthProvider, useAuth } from "../context/AuthContext";
@@ -19,59 +23,121 @@ Notifications.setNotificationHandler({
 function RootNavigator() {
   const { session, isLoading } = useAuth();
   const segments = useSegments();
+  const router = useRouter();
+
+  const currentSegment = segments[0];
 
   const isAuthScreen =
-    segments[0] === "login" || segments[0] === "register";
+    currentSegment === "login" ||
+    currentSegment === "register";
 
-  if (isLoading) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: "#FFFFFF",
-        }}
-      >
-        <ActivityIndicator size="large" color="#151C32" />
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (isLoading) return;
 
-  if (!session && !isAuthScreen) {
-    return <Redirect href="/login" />;
-  }
+    if (!session && !isAuthScreen) {
+      router.replace("/login");
+      return;
+    }
 
-  if (session && isAuthScreen) {
-    return <Redirect href="/" />;
-  }
+    if (session && isAuthScreen) {
+      router.replace("/");
+    }
+  }, [session, isLoading, isAuthScreen, router]);
 
   return (
     <>
       {session && <NotificationListener />}
+
       <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false }}
+        />
 
-        <Stack.Screen name="register" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="register"
+          options={{ headerShown: false }}
+        />
 
-        <Stack.Screen name="add-pet" options={{ headerShown: false }} />
-        <Stack.Screen name="edit-pet" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="login"
+          options={{ headerShown: false }}
+        />
 
-        <Stack.Screen name="lifecycle" options={{ headerShown: false }} />
-        <Stack.Screen name="location" options={{ headerShown: false }} />
-        <Stack.Screen name="notification" options={{ headerShown: false }} />
-        <Stack.Screen name="pet-explorer" options={{ headerShown: false }} />
-        <Stack.Screen name="petCareAI" options={{ headerShown: false }} />
-        <Stack.Screen name="sensor" options={{ headerShown: false }} />
-        <Stack.Screen name="telephony" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="add-pet"
+          options={{ headerShown: false }}
+        />
 
-        <Stack.Screen name="notifications/index" options={{ headerShown: false }} />
-        <Stack.Screen name="notifications/local" options={{ headerShown: false }} />
-        <Stack.Screen name="notifications/push" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="edit-pet"
+          options={{ headerShown: false }}
+        />
 
-        <Stack.Screen name="pet-explorer/cats" options={{ headerShown: false }} />
-        <Stack.Screen name="pet-explorer/dogs" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="lifecycle"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="location"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="notification"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="pet-explorer"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="petCareAI"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="sensor"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="telephony"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="notifications/index"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="notifications/local"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="notifications/push"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="pet-explorer/cats"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="pet-explorer/dogs"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="materi6"
+          options={{ headerShown: false }}
+        />
       </Stack>
     </>
   );

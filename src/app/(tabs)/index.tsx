@@ -133,20 +133,21 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   dashboard: {
-    padding: 18,
-    borderRadius: 22,
-    marginBottom: 16,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
+    paddingHorizontal: 18,
+    fontWeight: "900",
+    // borderRadius: 22,
+    // marginBottom: 16,
+    // shadowColor: "#000000",
+    // shadowOffset: { width: 0, height: 5 },
+    // shadowOpacity: 0.08,
+    // shadowRadius: 0,
     elevation: 4,
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 16,
+    // marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 19,
@@ -409,6 +410,18 @@ export default function Home() {
       onPress: () => router.push("/notification"),
     },
     {
+      title: "Materi Modul 6",
+      subtitle: "Materi Modul 6 yang akan diimplementasikan",
+      icon: "book-outline" as const,
+      onPress: () => router.push("/materi6"),
+    },
+    {
+      title: "New",
+      subtitle: "Fitur baru live coding",
+      icon: "flower-outline" as const,
+      onPress: () => router.push("/new"),
+    },
+    {
       title: "Telephony",
       subtitle: "Hubungi dokter hewan",
       icon: "call-outline" as const,
@@ -550,7 +563,7 @@ export default function Home() {
             style={[
               styles.dashboard,
               {
-                backgroundColor: theme.card,
+                // backgroundColor: theme.card,
               },
             ]}
           >
@@ -558,319 +571,318 @@ export default function Home() {
               <View>
                 <Text
                   style={[
-                    styles.eyebrow,
-                    { color: theme.subtitle },
-                  ]}
-                >
-                  RINGKASAN HARI INI
-                </Text>
-
-                <Text
-                  style={[
                     styles.sectionTitle,
                     { color: theme.text },
                   ]}
                 >
-                  Dashboard {userName}
+                  Selamat Datang, {userName}
                 </Text>
               </View>
 
               <Ionicons
-                name="analytics-outline"
+                name="cloud-outline"
                 size={27}
                 color={theme.accent}
               />
             </View>
-
-            <View style={styles.statsRow}>
-              <View
-                style={[
-                  styles.statCard,
-                  {
-                    backgroundColor: darkMode
-                      ? "#24364B"
-                      : "#F1F5F9",
-                  },
-                ]}
-              >
-                <Ionicons
-                  name="paw-outline"
-                  size={23}
-                  color={theme.accent}
-                />
-
-                <Text
-                  style={[
-                    styles.statNumber,
-                    { color: theme.text },
-                  ]}
-                >
-                  {pets.length.toString().padStart(2, "0")}
-                </Text>
-
-                <Text
-                  style={[
-                    styles.statLabel,
-                    { color: theme.subtitle },
-                  ]}
-                >
-                  Hewan Terdaftar
-                </Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statCard,
-                  {
-                    backgroundColor: darkMode
-                      ? "#24364B"
-                      : "#F1F5F9",
-                  },
-                ]}
-              >
-                <Ionicons
-                  name="checkmark-circle-outline"
-                  size={23}
-                  color={theme.accent}
-                />
-
-                <Text
-                  style={[
-                    styles.statNumber,
-                    { color: theme.text },
-                  ]}
-                >
-                  {completedCount}/{totalTasks}
-                </Text>
-
-                <Text
-                  style={[
-                    styles.statLabel,
-                    { color: theme.subtitle },
-                  ]}
-                >
-                  Tugas Selesai
-                </Text>
-              </View>
-            </View>
-
-            <View
-              style={{
-                height: 7,
-                backgroundColor: theme.border,
-                borderRadius: 10,
-                overflow: "hidden",
-                marginTop: 16,
-              }}
-            >
-              <View
-                style={{
-                  width: `${progress}%`,
-                  height: 7,
-                  backgroundColor: "#22C55E",
-                  borderRadius: 10,
-                }}
-              />
-            </View>
-
-            <Text
-              style={{
-                color: theme.subtitle,
-                fontSize: 12,
-                marginTop: 7,
-                textAlign: "right",
-              }}
-            >
-              {progress}% tugas perawatan selesai
-            </Text>
           </View>
+
 
           {/* CARE INSIGHT */}
           <View
-            style={[
-              styles.insight,
-              {
-                backgroundColor: theme.card,
-              },
-            ]}
+            style={{
+              backgroundColor: theme.card,
+              borderRadius: 22,
+              padding: 20,
+              marginTop: 20,
+              marginBottom: 12,
+              borderWidth: 1,
+              borderColor: theme.border,
+            }}
           >
-            <View style={styles.insightHeader}>
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={24}
-                color={theme.accent}
-              />
-
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text
-                  style={[
-                    styles.insightTitle,
-                    { color: theme.text },
-                  ]}
+            {/* HEADER */}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: 22,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 14,
+                    backgroundColor: theme.field,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  Care Insight
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={23}
+                    color={theme.accent}
+                  />
+                </View>
+
+                <View style={{ marginLeft: 12 }}>
+                  <Text
+                    style={{
+                      color: theme.text,
+                      fontSize: 17,
+                      fontWeight: "800",
+                    }}
+                  >
+                    Care Insight
+                  </Text>
+                  <Text
+                    style={{
+                      color: theme.subtitle,
+                      fontSize: 12,
+                      marginTop: 3,
+                    }}
+                  >
+                    Ringkasan perawatan harian
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor:
+                    completedCount === totalTasks
+                      ? "#DCFCE7"
+                      : "#FEF3C7",
+                  paddingHorizontal: 11,
+                  paddingVertical: 7,
+                  borderRadius: 20,
+                }}
+              >
+                <Text
+                  style={{
+                    color:
+                      completedCount === totalTasks
+                        ? "#15803D"
+                        : "#B45309",
+                    fontSize: 10,
+                    fontWeight: "800",
+                  }}
+                >
+                  {completedCount === totalTasks
+                    ? "SELESAI"
+                    : `${totalTasks - completedCount} TERSISA`}
+                </Text>
+              </View>
+            </View>
+
+            {/* PROGRESS */}
+            <View style={{ marginBottom: 22 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 9,
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text,
+                    fontSize: 14,
+                    fontWeight: "700",
+                  }}
+                >
+                  Rencana perawatan hari ini
                 </Text>
 
                 <Text
                   style={{
-                    color: theme.subtitle,
+                    color: theme.accent,
                     fontSize: 12,
-                    marginTop: 3,
+                    fontWeight: "800",
                   }}
                 >
-                  Ringkasan perawatan harian
+                  {totalTasks > 0
+                    ? Math.round((completedCount / totalTasks) * 100)
+                    : 0}%
                 </Text>
               </View>
 
               <View
-                style={[
-                  styles.statusDot,
-                  {
-                    backgroundColor:
-                      completedCount === totalTasks
-                        ? "#22C55E"
-                        : "#F59E0B",
-                  },
-                ]}
-              />
-
-              <Text
-                style={[
-                  styles.eyebrow,
-                  { color: theme.subtitle },
-                ]}
-              >
-                {completedCount === totalTasks
-                  ? "SELESAI"
-                  : `${totalTasks - completedCount} TERSISA`}
-              </Text>
-            </View>
-
-            <View style={{ marginTop: 22, marginBottom: 12 }}>
-              <Text
                 style={{
-                  color: theme.text,
-                  fontSize: 15,
-                  fontWeight: "700",
+                  height: 7,
+                  backgroundColor: theme.field,
+                  borderRadius: 10,
+                  overflow: "hidden",
                 }}
               >
-                Rencana perawatan hari ini
-              </Text>
+                <View
+                  style={{
+                    width: `${
+                      totalTasks > 0
+                        ? (completedCount / totalTasks) * 100
+                        : 0
+                    }%`,
+                    height: 7,
+                    backgroundColor: "#22C55E",
+                    borderRadius: 10,
+                  }}
+                />
+              </View>
 
               <Text
                 style={{
                   color: theme.subtitle,
-                  fontSize: 13,
-                  marginTop: 4,
+                  fontSize: 11,
+                  marginTop: 8,
                 }}
               >
-                Centang setiap tugas setelah selesai dilakukan.
+                Centang tugas setelah selesai dilakukan.
               </Text>
             </View>
 
-            {careTasks.map((task) => {
-              const isCompleted = Boolean(TaskSelesai[task.id]);
+            {/* TASK LIST */}
+            <View style={{ gap: 10 }}>
+              {careTasks.map((task) => {
+                const isCompleted = Boolean(TaskSelesai[task.id]);
 
-              return (
-                <Pressable
-                  key={task.id}
-                  onPress={() =>
-                    setTaskSelesai((previous) => ({
-                      ...previous,
-                      [task.id]: !previous[task.id],
-                    }))
-                  }
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "flex-start",
-                    paddingVertical: 14,
-                    borderTopWidth: 1,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 12,
-                      backgroundColor: theme.field,
+                return (
+                  <Pressable
+                    key={task.id}
+                    onPress={() =>
+                      setTaskSelesai((previous) => ({
+                        ...previous,
+                        [task.id]: !previous[task.id],
+                      }))
+                    }
+                    style={({ pressed }) => ({
+                      flexDirection: "row",
                       alignItems: "center",
-                      justifyContent: "center",
-                    }}
+                      padding: 14,
+                      borderRadius: 16,
+                      backgroundColor: isCompleted
+                        ? darkMode
+                          ? "#19352D"
+                          : "#F0FDF4"
+                        : theme.field,
+                      opacity: pressed ? 0.75 : 1,
+                      borderWidth: 1,
+                      borderColor: isCompleted
+                        ? "#86EFAC"
+                        : theme.border,
+                    })}
                   >
+                    {/* ICON */}
+                    <View
+                      style={{
+                        width: 45,
+                        height: 45,
+                        borderRadius: 14,
+                        backgroundColor: isCompleted
+                          ? darkMode
+                            ? "#24543F"
+                            : "#DCFCE7"
+                          : theme.card,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Ionicons
+                        name={task.icon}
+                        size={22}
+                        color={isCompleted ? "#16A34A" : theme.accent}
+                      />
+                    </View>
+
+                    {/* CONTENT */}
+                    <View style={{ flex: 1, marginLeft: 13, marginRight: 10 }}>
+                      <Text
+                        style={{
+                          color: theme.text,
+                          fontSize: 14,
+                          fontWeight: "700",
+                          textDecorationLine: isCompleted
+                            ? "line-through"
+                            : "none",
+                        }}
+                      >
+                        {task.title}
+                      </Text>
+
+                      <Text
+                        style={{
+                          color: theme.subtitle,
+                          fontSize: 11,
+                          lineHeight: 17,
+                          marginTop: 4,
+                        }}
+                      >
+                        {task.description}
+                      </Text>
+
+                      <Text
+                        style={{
+                          color: isCompleted ? "#16A34A" : theme.accent,
+                          fontSize: 10,
+                          fontWeight: "800",
+                          marginTop: 7,
+                          letterSpacing: 0.4,
+                        }}
+                      >
+                        {isCompleted ? "✓ SELESAI" : task.category}
+                      </Text>
+                    </View>
+
+                    {/* CHECKBOX */}
                     <Ionicons
-                      name={task.icon}
-                      size={21}
-                      color={theme.accent}
+                      name={
+                        isCompleted
+                          ? "checkmark-circle"
+                          : "ellipse-outline"
+                      }
+                      size={25}
+                      color={isCompleted ? "#22C55E" : theme.secondary}
                     />
-                  </View>
+                  </Pressable>
+                );
+              })}
+            </View>
 
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text
-                      style={{
-                        color: theme.text,
-                        fontSize: 14,
-                        fontWeight: "700",
-                        textDecorationLine: isCompleted
-                          ? "line-through"
-                          : "none",
-                      }}
-                    >
-                      {task.title}
-                    </Text>
-
-                    <Text
-                      style={{
-                        color: theme.subtitle,
-                        fontSize: 12,
-                        lineHeight: 18,
-                        marginTop: 5,
-                      }}
-                    >
-                      {task.description}
-                    </Text>
-
-                    <Text
-                      style={{
-                        color: isCompleted
-                          ? "#22C55E"
-                          : theme.accent,
-                        fontSize: 11,
-                        fontWeight: "600",
-                        marginTop: 7,
-                      }}
-                    >
-                      {isCompleted ? "SELESAI" : task.category}
-                    </Text>
-                  </View>
-
-                  <Ionicons
-                    name={
-                      isCompleted
-                        ? "checkmark-circle"
-                        : "ellipse-outline"
-                    }
-                    size={24}
-                    color={
-                      isCompleted
-                        ? "#22C55E"
-                        : theme.secondary
-                    }
-                  />
-                </Pressable>
-              );
-            })}
-
-            <Text
+            {/* FOOTER */}
+            <View
               style={{
-                color: theme.subtitle,
-                fontSize: 12,
-                marginTop: 10,
-                textAlign: "right",
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 18,
+                paddingTop: 14,
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
               }}
             >
-              {completedCount} dari {totalTasks} tugas selesai
-            </Text>
+              <Text
+                style={{
+                  color: theme.subtitle,
+                  fontSize: 11,
+                }}
+              >
+                Progress perawatan
+              </Text>
+
+              <Text
+                style={{
+                  color: theme.text,
+                  fontSize: 12,
+                  fontWeight: "800",
+                }}
+              >
+                {completedCount} dari {totalTasks} selesai
+              </Text>
+            </View>
           </View>
+
 
           {/* TANYA AI */}
           <View style={{ marginTop: 28, marginBottom: 10 }}>
