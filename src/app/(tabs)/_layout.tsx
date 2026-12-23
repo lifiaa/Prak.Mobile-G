@@ -90,7 +90,7 @@ export default function TabsLayout() {
         }}
       />
 
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="new"
         options={{
           title: "New",
@@ -102,7 +102,7 @@ export default function TabsLayout() {
             />
           ),
         }}
-      />
+      /> */}
       
       <Tabs.Screen
         name="profile"
@@ -117,7 +117,6 @@ export default function TabsLayout() {
           ),
         }}
       />
-      
     </Tabs>
   );
 }

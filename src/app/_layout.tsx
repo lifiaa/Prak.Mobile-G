@@ -135,7 +135,12 @@ function RootNavigator() {
         />
 
         <Stack.Screen
-          name="materi6"
+          name="reminders"
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="new"
           options={{ headerShown: false }}
         />
       </Stack>

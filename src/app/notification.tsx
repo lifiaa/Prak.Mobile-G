@@ -9,9 +9,11 @@ import {
   ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { schedulePetReminder } from "../services/notificationService";
 
 export default function NotificationScreen() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const handleReminder = async () => {
@@ -40,15 +42,19 @@ export default function NotificationScreen() {
     }
   };
 
+  const handlePushNotification = () => {
+    router.push("/notifications/push");
+  };
+
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header */}
+      {/* HEADER */}
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerContent}>
           <Text style={styles.title}>Notification</Text>
           <Text style={styles.subtitle}>
             Jangan lewatkan jadwal perawatan hewan kesayanganmu.
@@ -64,7 +70,7 @@ export default function NotificationScreen() {
         </View>
       </View>
 
-      {/* Main Reminder Card */}
+      {/* LOCAL NOTIFICATION */}
       <View style={styles.card}>
         <View style={styles.iconContainer}>
           <Ionicons
@@ -74,9 +80,7 @@ export default function NotificationScreen() {
           />
         </View>
 
-        <Text style={styles.cardTitle}>
-          Pengingat PetCare+
-        </Text>
+        <Text style={styles.cardTitle}>Pengingat PetCare+</Text>
 
         <Text style={styles.cardDescription}>
           Pastikan kebutuhan hewan kesayanganmu selalu
@@ -84,10 +88,7 @@ export default function NotificationScreen() {
         </Text>
 
         <TouchableOpacity
-          style={[
-            styles.button,
-            loading && styles.buttonDisabled,
-          ]}
+          style={[styles.button, loading && styles.buttonDisabled]}
           onPress={handleReminder}
           disabled={loading}
           activeOpacity={0.8}
@@ -121,69 +122,84 @@ export default function NotificationScreen() {
         </View>
       </View>
 
-      {/* Reminder Information */}
-      <Text style={styles.sectionTitle}>
-        Manfaat Pengingat
-      </Text>
+      {/* REMOTE PUSH NOTIFICATION */}
+      <View style={styles.pushCard}>
+        <View style={styles.pushHeader}>
+          <View style={styles.pushIcon}>
+            <Ionicons
+              name="paper-plane-outline"
+              size={27}
+              color="#263F73"
+            />
+          </View>
 
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
+          <View style={styles.pushBadge}>
+            <Text style={styles.pushBadgeText}>REMOTE PUSH</Text>
+          </View>
+        </View>
+
+        <Text style={styles.cardTitle}>
+          Push Notification
+        </Text>
+
+        <Text style={styles.cardDescription}>
+          Terima informasi dan pemberitahuan PetCare+
+          secara langsung melalui perangkatmu, bahkan
+          ketika aplikasi tidak sedang dibuka.
+        </Text>
+
+        <View style={styles.featureList}>
+          <View style={styles.featureItem}>
+            <Ionicons name="checkmark-circle" size={17} color="#36845B" />
+            <Text style={styles.featureText}>
+              Registrasi Expo Push Token
+            </Text>
+          </View>
+
+          <View style={styles.featureItem}>
+            <Ionicons name="checkmark-circle" size={17} color="#36845B" />
+            <Text style={styles.featureText}>
+              Pengiriman notifikasi jarak jauh
+            </Text>
+          </View>
+
+          <View style={styles.featureItem}>
+            <Ionicons name="checkmark-circle" size={17} color="#36845B" />
+            <Text style={styles.featureText}>
+              Pengarahan ke halaman aplikasi
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.pushButton}
+          onPress={handlePushNotification}
+          activeOpacity={0.8}
+        >
           <Ionicons
-            name="restaurant-outline"
-            size={23}
-            color="#263F73"
+            name="paper-plane"
+            size={18}
+            color="#FFFFFF"
           />
-        </View>
-
-        <View style={styles.infoContent}>
-          <Text style={styles.infoTitle}>Jadwal Makan</Text>
-          <Text style={styles.infoDescription}>
-            Ingatkan waktu makan hewan peliharaanmu.
+          <Text style={styles.buttonText}>
+            Daftarkan & Uji Push Notification
           </Text>
-        </View>
+          <Ionicons
+            name="arrow-forward"
+            size={17}
+            color="#FFFFFF"
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.pushNote}>
+          Gunakan perangkat fisik untuk melakukan pengujian
+          push notification.
+        </Text>
       </View>
 
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
-          <Ionicons
-            name="medical-outline"
-            size={23}
-            color="#263F73"
-          />
-        </View>
-
-        <View style={styles.infoContent}>
-          <Text style={styles.infoTitle}>Vaksinasi</Text>
-          <Text style={styles.infoDescription}>
-            Jangan sampai melewatkan jadwal vaksin.
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
-          <Ionicons
-            name="cut-outline"
-            size={23}
-            color="#263F73"
-          />
-        </View>
-
-        <View style={styles.infoContent}>
-          <Text style={styles.infoTitle}>Grooming</Text>
-          <Text style={styles.infoDescription}>
-            Jaga kebersihan dan kesehatan hewanmu.
-          </Text>
-        </View>
-      </View>
-
-      {/* Footer */}
+      {/* FOOTER */}
       <View style={styles.footer}>
-        <Ionicons
-          name="paw"
-          size={16}
-          color="#94A3B8"
-        />
+        <Ionicons name="paw" size={16} color="#94A3B8" />
         <Text style={styles.footerText}>
           PetCare+ · Care for Every Paw
         </Text>
@@ -206,6 +222,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 28,
+  },
+  headerContent: {
+    flex: 1,
+    paddingRight: 12,
   },
   title: {
     fontSize: 27,
@@ -236,13 +256,10 @@ const styles = StyleSheet.create({
     borderColor: "#E5EAF2",
     elevation: 2,
     shadowColor: "#263F73",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
-    marginBottom: 28,
+    marginBottom: 20,
   },
   iconContainer: {
     width: 76,
@@ -264,7 +281,7 @@ const styles = StyleSheet.create({
     color: "#7B8798",
     textAlign: "center",
     lineHeight: 21,
-    marginBottom: 24,
+    marginBottom: 22,
   },
   button: {
     width: "100%",
@@ -298,6 +315,76 @@ const styles = StyleSheet.create({
     color: "#8994A5",
     lineHeight: 17,
     textAlign: "center",
+  },
+  pushCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: "#DCE5F3",
+    marginBottom: 28,
+    elevation: 2,
+    shadowColor: "#263F73",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+  },
+  pushHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 18,
+  },
+  pushIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    backgroundColor: "#EAF0FA",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pushBadge: {
+    backgroundColor: "#E8EEF9",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+  pushBadgeText: {
+    color: "#263F73",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+  },
+  featureList: {
+    gap: 12,
+    marginBottom: 22,
+  },
+  featureItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+  featureText: {
+    fontSize: 12,
+    color: "#526078",
+    flex: 1,
+  },
+  pushButton: {
+    backgroundColor: "#263F73",
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 9,
+  },
+  pushNote: {
+    color: "#8994A5",
+    fontSize: 11,
+    lineHeight: 17,
+    textAlign: "center",
+    marginTop: 13,
   },
   sectionTitle: {
     fontSize: 17,

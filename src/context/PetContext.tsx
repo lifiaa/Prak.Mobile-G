@@ -9,6 +9,7 @@ import type { Pet } from "../types/pet";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./AuthContext";
 import { uploadPetImage } from "../lib/petImage";
+import { Alert } from "react-native";
 
 interface PetContextType {
   pets: Pet[];
@@ -270,6 +271,20 @@ export function PetProvider({ children }: { children: ReactNode }) {
     };
 
     setPets((currentPets) => [...currentPets, newPet]);
+    showPetNotification("add", newPet.name);
+  };
+
+  const showPetNotification = (
+    action: "add" | "update" | "delete",
+    petName: string
+  ) => {
+    const messages = {
+      add: `🐾 ${petName} berhasil ditambahkan!`,
+      update: `🐾 Data ${petName} berhasil diperbarui!`,
+      delete: `🐾 ${petName} berhasil dihapus!`,
+    };
+
+    Alert.alert("PETCARE+", messages[action]);
   };
 
   const updatePet = async (id: string, pet: Partial<Pet>) => {
@@ -334,6 +349,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
           : item
       )
     );
+    showPetNotification("update", updateData.name);
   };
 
   const deletePet = async (id: string) => {
@@ -352,6 +368,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     setPets((currentPets) =>
       currentPets.filter((item) => item.id !== id)
     );
+    showPetNotification("delete", deletePet?.name ?? "Hewan");
   };
 
   return (
