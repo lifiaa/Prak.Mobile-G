@@ -1,3 +1,5 @@
+import * as Device from "expo-device";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -10,10 +12,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { router } from "expo-router";
-import * as Device from "expo-device";
 import { registerForPushNotifications } from "../../lib/pushNotifications";
-import { sendPushNotification } from "../../lib/sendPushNotifications";
+import {
+  checkPushReceipts,
+  sendPushNotification,
+} from "../../lib/sendPushNotifications";
 import { supabase } from "../../lib/supabase";
 
 type TargetScreen = "notifications" | "schedule" | "pets" | "reminders";
@@ -32,7 +35,7 @@ export default function PushNotificationScreen() {
   const [sending, setSending] = useState(false);
   const [title, setTitle] = useState("Tes Push Notification PetCare+");
   const [body, setBody] = useState(
-    "Berhasil! Perangkatmu menerima notifikasi jarak jauh dari PetCare+."
+    "Berhasil! Perangkatmu menerima notifikasi jarak jauh dari PetCare+.",
   );
   const [target, setTarget] = useState<TargetScreen>("notifications");
 
@@ -51,7 +54,7 @@ export default function PushNotificationScreen() {
 
       if (!Device.isDevice) {
         throw new Error(
-          "Pendaftaran push notification harus menggunakan perangkat fisik."
+          "Pendaftaran push notification harus menggunakan perangkat fisik.",
         );
       }
 
@@ -63,7 +66,7 @@ export default function PushNotificationScreen() {
       showMessage(
         error instanceof Error
           ? error.message
-          : "Gagal mendaftarkan push token."
+          : "Gagal mendaftarkan push token.",
       );
     } finally {
       setRegistering(false);
@@ -87,7 +90,7 @@ export default function PushNotificationScreen() {
       if (userError) throw userError;
       if (!user) throw new Error("Silakan login terlebih dahulu.");
 
-      const result = await sendPushNotification({
+      const tickets = await sendPushNotification({
         userId: user.id,
         title: title.trim(),
         body: body.trim(),
@@ -98,14 +101,30 @@ export default function PushNotificationScreen() {
         },
       });
 
-      showMessage(
-        `Permintaan push berhasil dikirim ke Expo. Tiket: ${result.length}. Periksa perangkat penerima.`
-      );
+      // Memeriksa status pengiriman berdasarkan receipt Expo.
+      const receipt = await checkPushReceipts(tickets);
+
+      let message =
+        `Tiket Expo: ${tickets.length}\n` +
+        `Receipt berhasil: ${receipt.successful}\n` +
+        `Receipt gagal: ${receipt.failed.length}\n` +
+        `Receipt pending: ${receipt.pending}`;
+
+      if (receipt.failed.length > 0) {
+        message += `\n\nDetail kegagalan:\n${receipt.failed.join("\n")}`;
+      }
+
+      if (receipt.pending > 0) {
+        message +=
+          "\n\nSebagian receipt belum tersedia. Coba periksa kembali beberapa saat lagi.";
+      }
+
+      showMessage(message);
     } catch (error) {
       showMessage(
         error instanceof Error
           ? error.message
-          : "Gagal mengirim push notification."
+          : "Gagal mengirim push notification.",
       );
     } finally {
       setSending(false);
@@ -177,7 +196,9 @@ export default function PushNotificationScreen() {
         {token !== "" && (
           <View style={styles.tokenBox}>
             <Text style={styles.tokenLabel}>Expo Push Token</Text>
-            <Text selectable style={styles.tokenText}>{token}</Text>
+            <Text selectable style={styles.tokenText}>
+              {token}
+            </Text>
           </View>
         )}
       </View>
@@ -257,33 +278,116 @@ export default function PushNotificationScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F3F6FC" },
   content: { padding: 20, paddingBottom: 45 },
-  header: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 24 },
-  backButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    marginBottom: 24,
+  },
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   backText: { fontSize: 30, color: "#263F73", marginTop: -4 },
   headerTitle: { fontSize: 21, fontWeight: "800", color: "#1E293B" },
   headerSubtitle: { fontSize: 12, color: "#64748B", marginTop: 3 },
-  hero: { backgroundColor: "#263F73", borderRadius: 22, padding: 24, marginBottom: 20 },
+  hero: {
+    backgroundColor: "#263F73",
+    borderRadius: 22,
+    padding: 24,
+    marginBottom: 20,
+  },
   heroIcon: { fontSize: 32, marginBottom: 12 },
   heroTitle: { fontSize: 22, fontWeight: "800", color: "#FFFFFF" },
-  heroDescription: { fontSize: 13, color: "#DCE7FA", lineHeight: 21, marginTop: 8 },
-  card: { backgroundColor: "#FFFFFF", padding: 20, borderRadius: 20, marginBottom: 18, borderWidth: 1, borderColor: "#E2E8F0" },
-  sectionTitle: { fontSize: 17, fontWeight: "800", color: "#263F73", marginBottom: 16 },
-  infoRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
+  heroDescription: {
+    fontSize: 13,
+    color: "#DCE7FA",
+    lineHeight: 21,
+    marginTop: 8,
+  },
+  card: {
+    backgroundColor: "#FFFFFF",
+    padding: 20,
+    borderRadius: 20,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#263F73",
+    marginBottom: 16,
+  },
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
   infoLabel: { fontSize: 13, color: "#64748B" },
   infoValue: { fontSize: 13, fontWeight: "700", color: "#334155" },
   successText: { color: "#15803D" },
-  primaryButton: { backgroundColor: "#263F73", padding: 16, borderRadius: 13, alignItems: "center", marginTop: 20 },
+  primaryButton: {
+    backgroundColor: "#263F73",
+    padding: 16,
+    borderRadius: 13,
+    alignItems: "center",
+    marginTop: 20,
+  },
   primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   disabledButton: { opacity: 0.6 },
-  tokenBox: { backgroundColor: "#F1F5F9", padding: 14, borderRadius: 12, marginTop: 16 },
-  tokenLabel: { fontSize: 11, color: "#64748B", fontWeight: "700", marginBottom: 7 },
+  tokenBox: {
+    backgroundColor: "#F1F5F9",
+    padding: 14,
+    borderRadius: 12,
+    marginTop: 16,
+  },
+  tokenLabel: {
+    fontSize: 11,
+    color: "#64748B",
+    fontWeight: "700",
+    marginBottom: 7,
+  },
   tokenText: { color: "#334155", fontSize: 11, lineHeight: 18 },
-  description: { fontSize: 13, color: "#64748B", lineHeight: 20, marginBottom: 8 },
-  label: { fontSize: 13, fontWeight: "700", color: "#334155", marginBottom: 8, marginTop: 14 },
-  input: { backgroundColor: "#F8FAFC", borderWidth: 1, borderColor: "#DCE4F0", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, color: "#1E293B" },
+  description: {
+    fontSize: 13,
+    color: "#64748B",
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#334155",
+    marginBottom: 8,
+    marginTop: 14,
+  },
+  input: {
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#DCE4F0",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    fontSize: 14,
+    color: "#1E293B",
+  },
   messageInput: { minHeight: 88 },
   targetWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  targetChip: { borderWidth: 1, borderColor: "#DCE4F0", backgroundColor: "#F8FAFC", borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9 },
+  targetChip: {
+    borderWidth: 1,
+    borderColor: "#DCE4F0",
+    backgroundColor: "#F8FAFC",
+    borderRadius: 20,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+  },
   targetChipActive: { backgroundColor: "#263F73", borderColor: "#263F73" },
   targetText: { color: "#475569", fontSize: 12, fontWeight: "700" },
   targetTextActive: { color: "#FFFFFF" },

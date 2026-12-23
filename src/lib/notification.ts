@@ -1,7 +1,7 @@
-import { Platform } from "react-native";
-import * as Notifications from "expo-notifications";
-import * as Device from "expo-device";
 import Constants from "expo-constants";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import { Alert, Platform } from "react-native";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -29,8 +29,7 @@ export async function requestNotificationPermission() {
     throw new Error("Notifikasi membutuhkan perangkat fisik.");
   }
 
-  const { status: existingStatus } =
-    await Notifications.getPermissionsAsync();
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
 
   let finalStatus = existingStatus;
 
@@ -46,10 +45,7 @@ export async function requestNotificationPermission() {
   return true;
 }
 
-export async function sendLocalNotification(
-  title: string,
-  body: string
-) {
+export async function sendLocalNotification(title: string, body: string) {
   await requestNotificationPermission();
 
   return Notifications.scheduleNotificationAsync({
@@ -68,7 +64,7 @@ export async function sendLocalNotification(
 export async function schedulePetReminder(
   title: string,
   body: string,
-  date: Date
+  date: Date,
 ) {
   await requestNotificationPermission();
 
@@ -121,4 +117,22 @@ export async function registerPushToken() {
   });
 
   return token.data;
+}
+
+export function showMessage(
+  title: string,
+  message: string,
+  onPress?: () => void,
+) {
+  if (Platform.OS === "web") {
+    window.alert(`${title}\n\n${message}`);
+    onPress?.();
+  } else {
+    Alert.alert(title, message, [
+      {
+        text: "OK",
+        onPress,
+      },
+    ]);
+  }
 }
