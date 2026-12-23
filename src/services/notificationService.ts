@@ -36,10 +36,12 @@ export const requestNotificationPermission = async () => {
   await setupNotificationChannel();
 
   const { status: existingStatus } =
+  // cek udh ada permisi blm
     await Notifications.getPermissionsAsync();
 
   let finalStatus = existingStatus;
 
+  // kalo blm ngasih izin, nampilin modal izin
   if (existingStatus !== "granted") {
     const { status } =
       await Notifications.requestPermissionsAsync();

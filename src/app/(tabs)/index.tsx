@@ -410,12 +410,6 @@ export default function Home() {
       onPress: () => router.push("/notification"),
     },
     {
-      title: "Materi Modul 6",
-      subtitle: "Materi Modul 6 yang akan diimplementasikan",
-      icon: "book-outline" as const,
-      onPress: () => router.push("/materi6"),
-    },
-    {
       title: "New",
       subtitle: "Fitur baru live coding",
       icon: "flower-outline" as const,
