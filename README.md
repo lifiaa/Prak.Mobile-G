@@ -56,6 +56,7 @@ PetCare/
 ├── app.json
 ├── eas.json
 ├── package.json
+├── USER_GUIDE.md
 └── README.md
 ```
 
