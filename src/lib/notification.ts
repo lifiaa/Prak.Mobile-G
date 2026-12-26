@@ -1,4 +1,3 @@
-import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Alert, Platform } from "react-native";
@@ -99,24 +98,6 @@ export async function cancelAllNotifications() {
 
 export async function getScheduledNotifications() {
   return Notifications.getAllScheduledNotificationsAsync();
-}
-
-export async function registerPushToken() {
-  await requestNotificationPermission();
-
-  const projectId =
-    Constants.easConfig?.projectId ??
-    Constants.expoConfig?.extra?.eas?.projectId;
-
-  if (!projectId) {
-    throw new Error("EAS projectId belum dikonfigurasi.");
-  }
-
-  const token = await Notifications.getExpoPushTokenAsync({
-    projectId,
-  });
-
-  return token.data;
 }
 
 export function showMessage(

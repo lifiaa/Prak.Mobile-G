@@ -14,12 +14,11 @@ import {
 } from "react-native";
 import { registerForPushNotifications } from "../../lib/pushNotifications";
 import {
-  checkPushReceipts,
   sendPushNotification,
+  type AllowedPushScreen,
 } from "../../lib/sendPushNotifications";
-import { supabase } from "../../lib/supabase";
 
-type TargetScreen = "notifications" | "schedule" | "pets" | "reminders";
+type TargetScreen = Exclude<AllowedPushScreen, "notification">;
 
 const targets: { value: TargetScreen; label: string }[] = [
   { value: "notifications", label: "Notifikasi" },
@@ -27,6 +26,15 @@ const targets: { value: TargetScreen; label: string }[] = [
   { value: "pets", label: "My Pets" },
   { value: "reminders", label: "Pengingat" },
 ];
+
+function maskPushToken(token: string): string {
+  const match = token.match(/^([^\[]+)\[(.+)\]$/);
+  if (match && match[2].length > 4) {
+    return `${match[1]}[••••${match[2].slice(-4)}]`;
+  }
+  if (token.length <= 8) return "••••";
+  return `••••${token.slice(-4)}`;
+}
 
 export default function PushNotificationScreen() {
   const [token, setToken] = useState("");
@@ -82,16 +90,7 @@ export default function PushNotificationScreen() {
     try {
       setSending(true);
 
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError) throw userError;
-      if (!user) throw new Error("Silakan login terlebih dahulu.");
-
-      const tickets = await sendPushNotification({
-        userId: user.id,
+      const result = await sendPushNotification({
         title: title.trim(),
         body: body.trim(),
         data: {
@@ -101,23 +100,26 @@ export default function PushNotificationScreen() {
         },
       });
 
-      // Memeriksa status pengiriman berdasarkan receipt Expo.
-      const receipt = await checkPushReceipts(tickets);
+      const failedDetails = result.results
+        .filter((item) => item.status === "error")
+        .map(
+          (item) =>
+            `Perangkat #${item.index}: ${item.errorCode || "ERROR"} - ${
+              item.message || "Gagal mengirim notifikasi."
+            }`,
+        );
 
       let message =
-        `Tiket Expo: ${tickets.length}\n` +
-        `Receipt berhasil: ${receipt.successful}\n` +
-        `Receipt gagal: ${receipt.failed.length}\n` +
-        `Receipt pending: ${receipt.pending}`;
+        `Total perangkat: ${result.totalTokens}\n` +
+        `Tiket diterima Expo: ${result.sent}\n` +
+        `Gagal: ${result.failed}`;
 
-      if (receipt.failed.length > 0) {
-        message += `\n\nDetail kegagalan:\n${receipt.failed.join("\n")}`;
+      if (failedDetails.length > 0) {
+        message += `\n\nDetail kegagalan:\n${failedDetails.join("\n")}`;
       }
 
-      if (receipt.pending > 0) {
-        message +=
-          "\n\nSebagian receipt belum tersedia. Coba periksa kembali beberapa saat lagi.";
-      }
+      message +=
+        "\n\nCatatan: verifikasi receipt pengiriman (delivery receipt) belum diaktifkan pada tahap ini.";
 
       showMessage(message);
     } catch (error) {
@@ -195,10 +197,8 @@ export default function PushNotificationScreen() {
 
         {token !== "" && (
           <View style={styles.tokenBox}>
-            <Text style={styles.tokenLabel}>Expo Push Token</Text>
-            <Text selectable style={styles.tokenText}>
-              {token}
-            </Text>
+            <Text style={styles.tokenLabel}>Expo Push Token (disamarkan)</Text>
+            <Text style={styles.tokenText}>{maskPushToken(token)}</Text>
           </View>
         )}
       </View>
