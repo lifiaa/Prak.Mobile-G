@@ -17,6 +17,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { usePets } from "../../../context/PetContext";
 import { createSchedule } from "../../../services/scheduleService";
 import type { RecurrenceFrequency } from "../../../types/schedule";
+import { getRecurrenceOccurrenceCount } from "../../../utils/recurrence";
 
 const categories = [
   "Grooming",
@@ -566,7 +567,9 @@ export default function AddScheduleScreen() {
         </Text>
 
         <Text style={[styles.helper, { color: colors.subtitle }]}>
-          Pilih apakah perawatan ini perlu dijadwalkan berulang.
+          {recurrence === "none"
+            ? "Jadwal hanya dibuat satu kali pada tanggal yang dipilih."
+            : `Jadwal berulang akan dibuat sebanyak ${getRecurrenceOccurrenceCount(recurrence)} jadwal (termasuk tanggal awal).`}
         </Text>
 
         <View style={styles.recurrenceContainer}>

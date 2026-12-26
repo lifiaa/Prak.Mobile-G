@@ -207,6 +207,54 @@ export default function Profile() {
           </View>
         </View>
 
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Notifications
+          </Text>
+
+          <Ionicons
+            name="notifications-outline"
+            size={20}
+            color={theme.secondary}
+          />
+        </View>
+
+        <View
+          style={[
+            styles.infoCard,
+            { backgroundColor: theme.card, borderColor: theme.border },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.infoRow}
+            onPress={() => router.push("/notifications/push")}
+            activeOpacity={0.75}
+          >
+            <View style={[styles.infoIcon, { backgroundColor: theme.field }]}>
+              <Ionicons
+                name="paper-plane-outline"
+                size={21}
+                color={theme.accent}
+              />
+            </View>
+
+            <View style={styles.infoContent}>
+              <Text style={[styles.value, { color: theme.text }]}>
+                Push Notification & Diagnostics
+              </Text>
+              <Text style={[styles.label, { color: theme.subtitle }]}>
+                Registrasi token dan uji notifikasi jarak jauh
+              </Text>
+            </View>
+
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={theme.secondary}
+            />
+          </TouchableOpacity>
+        </View>
+
         <View
           style={[
             styles.noteCard,

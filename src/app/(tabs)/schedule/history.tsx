@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,13 +17,36 @@ import { usePets } from "../../../context/PetContext";
 import { getCareHistories } from "../../../services/scheduleService";
 import type { CareHistory } from "../../../types/schedule";
 
+type DateFilter = "all" | "7d" | "month" | "custom";
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const toLocalDateKey = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const getHistoryEventDate = (item: CareHistory): Date | null => {
+  const raw =
+    item.status === "cancelled"
+      ? item.cancelled_at ?? item.created_at
+      : item.completed_at ?? item.created_at;
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
 export default function ScheduleHistoryScreen() {
   const router = useRouter();
   const { darkMode } = useTheme();
   const { pets } = usePets();
 
   const [histories, setHistories] = useState<CareHistory[]>([]);
-  const [selectedPet, setSelectedPet] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dateFilter, setDateFilter] = useState<DateFilter>("all");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -39,9 +63,7 @@ export default function ScheduleHistoryScreen() {
 
   const loadHistories = useCallback(async () => {
     try {
-      const data = await getCareHistories(
-        selectedPet === "all" ? undefined : selectedPet
-      );
+      const data = await getCareHistories();
       setHistories(data);
     } catch (error) {
       console.error("Gagal mengambil riwayat:", error);
@@ -49,7 +71,7 @@ export default function ScheduleHistoryScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selectedPet]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -69,6 +91,71 @@ export default function ScheduleHistoryScreen() {
       year: "numeric",
     });
   };
+
+  const filteredHistories = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const now = new Date();
+    const todayKey = toLocalDateKey(now);
+
+    return histories.filter((item) => {
+      if (query) {
+        const petName =
+          pets.find((pet) => pet.id === item.pet_id)?.name ?? "";
+        const statusLabel =
+          item.status === "cancelled" ? "dibatalkan" : "selesai";
+        const haystack = [
+          item.title,
+          item.category,
+          item.location ?? "",
+          item.notes ?? "",
+          petName,
+          statusLabel,
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        if (!haystack.includes(query)) return false;
+      }
+
+      if (dateFilter === "all") return true;
+
+      const eventDate = getHistoryEventDate(item);
+      if (!eventDate) return false;
+
+      const eventKey = toLocalDateKey(eventDate);
+
+      if (dateFilter === "7d") {
+        const sevenDaysAgo = new Date(now);
+        sevenDaysAgo.setDate(now.getDate() - 6);
+        const startKey = toLocalDateKey(sevenDaysAgo);
+        return eventKey >= startKey && eventKey <= todayKey;
+      }
+
+      if (dateFilter === "month") {
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const startKey = toLocalDateKey(monthStart);
+        return eventKey >= startKey && eventKey <= todayKey;
+      }
+
+      const fromKey = DATE_PATTERN.test(customFrom.trim())
+        ? customFrom.trim()
+        : null;
+      const toKey = DATE_PATTERN.test(customTo.trim())
+        ? customTo.trim()
+        : null;
+
+      if (fromKey && eventKey < fromKey) return false;
+      if (toKey && eventKey > toKey) return false;
+      return true;
+    });
+  }, [histories, searchQuery, pets, dateFilter, customFrom, customTo]);
+
+  const dateFilters: { id: DateFilter; label: string }[] = [
+    { id: "all", label: "Semua tanggal" },
+    { id: "7d", label: "7 hari terakhir" },
+    { id: "month", label: "Bulan ini" },
+    { id: "custom", label: "Kustom" },
+  ];
 
   return (
     <SafeAreaView
@@ -120,14 +207,6 @@ export default function ScheduleHistoryScreen() {
           <Text style={[styles.tabText, { color: colors.subtitle }]}>Calendar</Text>
         </Pressable>
 
-        <Pressable
-          onPress={() => router.replace("/schedule/schedules")}
-          style={[styles.tab, { backgroundColor: colors.card }]}
-        >
-          <Ionicons name="list-outline" size={18} color={colors.subtitle} />
-          <Text style={[styles.tabText, { color: colors.subtitle }]}>Schedules</Text>
-        </Pressable>
-
         <Pressable style={[styles.tab, { backgroundColor: colors.primary }]}>
           <Ionicons name="time-outline" size={18} color="#FFFFFF" />
           <Text style={styles.activeTabText}>History</Text>
@@ -135,61 +214,119 @@ export default function ScheduleHistoryScreen() {
       </View>
 
       <View style={styles.filterSection}>
+        <View
+          style={[
+            styles.searchBox,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Ionicons name="search-outline" size={18} color={colors.subtitle} />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Cari judul, hewan, lokasi, atau catatan..."
+            placeholderTextColor={colors.inactive}
+            style={[styles.searchInput, { color: colors.text }]}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={() => setSearchQuery("")}
+              hitSlop={8}
+            >
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={colors.subtitle}
+              />
+            </Pressable>
+          )}
+        </View>
+
         <Text style={[styles.filterTitle, { color: colors.text }]}>
-          Filter berdasarkan pet
+          Filter berdasarkan tanggal
         </Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.filterRow}>
-            <Pressable
-              onPress={() => setSelectedPet("all")}
-              style={[
-                styles.filterChip,
-                {
-                  backgroundColor:
-                    selectedPet === "all" ? colors.primary : colors.card,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <Text
-                style={{
-                  color: selectedPet === "all" ? "#FFFFFF" : colors.subtitle,
-                  fontWeight: "700",
-                  fontSize: 12,
-                }}
-              >
-                Semua
-              </Text>
-            </Pressable>
-
-            {pets.map((pet) => (
+            {dateFilters.map((option) => (
               <Pressable
-                key={pet.id}
-                onPress={() => setSelectedPet(pet.id)}
+                key={option.id}
+                onPress={() => setDateFilter(option.id)}
                 style={[
                   styles.filterChip,
                   {
                     backgroundColor:
-                      selectedPet === pet.id ? colors.primary : colors.card,
+                      dateFilter === option.id ? colors.primary : colors.card,
                     borderColor: colors.border,
                   },
                 ]}
               >
                 <Text
                   style={{
-                    color:
-                      selectedPet === pet.id ? "#FFFFFF" : colors.subtitle,
+                    color: dateFilter === option.id ? "#FFFFFF" : colors.subtitle,
                     fontWeight: "700",
                     fontSize: 12,
                   }}
                 >
-                  {pet.name}
+                  {option.label}
                 </Text>
               </Pressable>
             ))}
           </View>
         </ScrollView>
+
+        {dateFilter === "custom" && (
+          <View style={styles.customRangeRow}>
+            <View style={styles.customInputWrap}>
+              <Text style={[styles.customLabel, { color: colors.subtitle }]}>
+                Dari (YYYY-MM-DD)
+              </Text>
+              <TextInput
+                value={customFrom}
+                onChangeText={setCustomFrom}
+                placeholder="2026-12-01"
+                placeholderTextColor={colors.inactive}
+                style={[
+                  styles.customInput,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+                autoCapitalize="none"
+                maxLength={10}
+              />
+            </View>
+
+            <View style={styles.customInputWrap}>
+              <Text style={[styles.customLabel, { color: colors.subtitle }]}>
+                Sampai (YYYY-MM-DD)
+              </Text>
+              <TextInput
+                value={customTo}
+                onChangeText={setCustomTo}
+                placeholder="2026-12-31"
+                placeholderTextColor={colors.inactive}
+                style={[
+                  styles.customInput,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+                autoCapitalize="none"
+                maxLength={10}
+              />
+            </View>
+          </View>
+        )}
       </View>
 
       {loading ? (
@@ -215,14 +352,14 @@ export default function ScheduleHistoryScreen() {
         >
           <View style={styles.countRow}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Completed Care
+              Care History
             </Text>
             <Text style={[styles.count, { color: colors.primary }]}>
-              {histories.length} riwayat
+              {filteredHistories.length} riwayat
             </Text>
           </View>
 
-          {histories.length === 0 ? (
+          {filteredHistories.length === 0 ? (
             <View
               style={[
                 styles.empty,
@@ -241,11 +378,28 @@ export default function ScheduleHistoryScreen() {
                 Belum ada riwayat
               </Text>
               <Text style={[styles.emptyText, { color: colors.subtitle }]}>
-                Perawatan yang sudah ditandai selesai akan muncul di sini.
+                Perawatan yang sudah ditandai selesai atau dibatalkan akan muncul di sini.
               </Text>
             </View>
           ) : (
-            histories.map((history) => (
+            filteredHistories.map((history) => {
+              const isCancelled = history.status === "cancelled";
+              const eventDate = isCancelled
+                ? history.cancelled_at ?? history.created_at
+                : history.completed_at ?? history.created_at;
+              const statusColor = isCancelled ? "#C58B25" : colors.primary;
+              const badgeBackground = isCancelled
+                ? "#D99A3420"
+                : darkMode
+                  ? "#29415B"
+                  : "#E5EDF6";
+              const iconBackground = isCancelled
+                ? "#D99A3420"
+                : darkMode
+                  ? "#263B55"
+                  : "#E5EDF6";
+
+              return (
               <View
                 key={history.id}
                 style={[
@@ -261,16 +415,14 @@ export default function ScheduleHistoryScreen() {
                     style={[
                       styles.iconBox,
                       {
-                        backgroundColor: darkMode
-                          ? "#263B55"
-                          : "#E5EDF6",
+                        backgroundColor: iconBackground,
                       },
                     ]}
                   >
                     <Ionicons
-                      name="checkmark-circle"
+                      name={isCancelled ? "close-circle" : "checkmark-circle"}
                       size={23}
-                      color={colors.primary}
+                      color={statusColor}
                     />
                   </View>
 
@@ -287,19 +439,17 @@ export default function ScheduleHistoryScreen() {
                     style={[
                       styles.completedBadge,
                       {
-                        backgroundColor: darkMode
-                          ? "#29415B"
-                          : "#E5EDF6",
+                        backgroundColor: badgeBackground,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.completedText,
-                        { color: colors.primary },
+                        { color: statusColor },
                       ]}
                     >
-                      Selesai
+                      {isCancelled ? "Dibatalkan" : "Selesai"}
                     </Text>
                   </View>
                 </View>
@@ -311,7 +461,7 @@ export default function ScheduleHistoryScreen() {
                     color={colors.primary}
                   />
                   <Text style={[styles.infoText, { color: colors.subtitle }]}>
-                    {formatDate(history.completed_at)}
+                    {formatDate(eventDate)}
                   </Text>
                 </View>
 
@@ -336,7 +486,8 @@ export default function ScheduleHistoryScreen() {
                   </Text>
                 )}
               </View>
-            ))
+              );
+            })
           )}
         </ScrollView>
       )}
@@ -420,8 +571,24 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   filterSection: {
-    marginTop: 23,
+    marginTop: 20,
     paddingLeft: 20,
+  },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    minHeight: 44,
+    marginRight: 20,
+    marginBottom: 16,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    paddingVertical: 8,
   },
   filterTitle: {
     fontSize: 13,
@@ -438,6 +605,27 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
+  },
+  customRangeRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 12,
+    paddingRight: 20,
+  },
+  customInputWrap: {
+    flex: 1,
+  },
+  customLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  customInput: {
+    minHeight: 42,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    fontSize: 12,
   },
   content: {
     padding: 20,

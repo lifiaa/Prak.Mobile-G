@@ -8,11 +8,18 @@ export default function ScheduleLayout() {
         animation: "slide_from_right",
       }}
     >
-      <Stack.Screen name="index" />
+      <Stack.Screen
+        name="index"
+        options={{ animation: "fade", animationDuration: 150 }}
+      />
       {/* <Stack.Screen name="calendar" /> */}
       <Stack.Screen name="schedules" />
-      <Stack.Screen name="history" />
+      <Stack.Screen
+        name="history"
+        options={{ animation: "fade", animationDuration: 150 }}
+      />
       <Stack.Screen name="add" />
+      <Stack.Screen name="edit" />
     </Stack>
   );
 }

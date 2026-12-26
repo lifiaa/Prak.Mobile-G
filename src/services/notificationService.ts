@@ -104,55 +104,85 @@ export const syncScheduleNotifications = async (
     return;
   }
 
+  const [year, month, day] = schedule.schedule_date
+    .split("-")
+    .map(Number);
+
+  const eventDate = new Date(
+    year,
+    month - 1,
+    day,
+    schedule.schedule_time
+      ? Number(schedule.schedule_time.slice(0, 2))
+      : 9,
+    schedule.schedule_time
+      ? Number(schedule.schedule_time.slice(3, 5))
+      : 0,
+    0
+  );
+
+  const now = Date.now();
+  const shouldScheduleEvent = eventDate.getTime() > now;
+
+  // Abaikan offset 0 pada pre-reminder agar tidak duplikat dengan event-time notification.
   const activeReminders = (schedule.care_reminders ?? []).filter(
     (reminder) => reminder.is_enabled
   );
 
-  if (activeReminders.length === 0) {
+  const futurePreReminders = activeReminders
+    .map((reminder) => {
+      const offsetMinutes =
+        typeof reminder.offset_minutes === "number"
+          ? reminder.offset_minutes
+          : reminder.days_before * 24 * 60;
+
+      const reminderDate = new Date(
+        eventDate.getTime() - offsetMinutes * 60 * 1000
+      );
+
+      return { offsetMinutes, reminderDate };
+    })
+    .filter(
+      ({ offsetMinutes, reminderDate }) =>
+        offsetMinutes > 0 && reminderDate.getTime() > now
+    );
+
+  if (!shouldScheduleEvent && futurePreReminders.length === 0) {
     return;
   }
 
   await requestNotificationPermission();
 
-  const [year, month, day] = schedule.schedule_date
-    .split("-")
-    .map(Number);
+  const channelTrigger =
+    Platform.OS === "android" ? { channelId: REMINDER_CHANNEL_ID } : {};
 
-  for (const reminder of activeReminders) {
-    const eventDate = new Date(
-      year,
-      month - 1,
-      day,
-      schedule.schedule_time
-        ? Number(schedule.schedule_time.slice(0, 2))
-        : 9,
-      schedule.schedule_time
-        ? Number(schedule.schedule_time.slice(3, 5))
-        : 0,
-      0
-    );
+  // 1. Notifikasi event-time (independen dari pilihan pre-reminder).
+  if (shouldScheduleEvent) {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "Pengingat Jadwal PetCare+ 🐾",
+        body: `${schedule.title} — Saat jadwal dimulai. Jangan lupa, ya!`,
+        data: {
+          scheduleId: schedule.id,
+          kind: "event",
+        },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: eventDate,
+        ...channelTrigger,
+      },
+    });
+  }
 
-    const offsetMinutes =
-      typeof reminder.offset_minutes === "number"
-        ? reminder.offset_minutes
-        : reminder.days_before * 24 * 60;
-
-    const reminderDate = new Date(
-      eventDate.getTime() - offsetMinutes * 60 * 1000
-    );
-
-    if (reminderDate.getTime() <= Date.now()) {
-      continue;
-    }
-
+  // 2. Pre-reminder sesuai offset aktif yang dipilih pengguna.
+  for (const { offsetMinutes, reminderDate } of futurePreReminders) {
     const reminderLabel =
-      offsetMinutes === 0
-        ? "Saat jadwal dimulai"
-        : offsetMinutes < 60
-          ? `${offsetMinutes} menit sebelum jadwal`
-          : offsetMinutes < 1440
-            ? `${offsetMinutes / 60} jam sebelum jadwal`
-            : `${offsetMinutes / 1440} hari sebelum jadwal`;
+      offsetMinutes < 60
+        ? `${offsetMinutes} menit sebelum jadwal`
+        : offsetMinutes < 1440
+          ? `${offsetMinutes / 60} jam sebelum jadwal`
+          : `${offsetMinutes / 1440} hari sebelum jadwal`;
 
     await Notifications.scheduleNotificationAsync({
       content: {
@@ -160,14 +190,13 @@ export const syncScheduleNotifications = async (
         body: `${schedule.title} — ${reminderLabel}. Jangan lupa, ya!`,
         data: {
           scheduleId: schedule.id,
+          kind: "pre-reminder",
         },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminderDate,
-        ...(Platform.OS === "android"
-          ? { channelId: REMINDER_CHANNEL_ID }
-          : {}),
+        ...channelTrigger,
       },
     });
   }

@@ -62,10 +62,29 @@ export default function PetDetail() {
 
   if (!pet) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.petListTitle}>Hewan tidak ditemukan</Text>
+      <View
+        style={[
+          styles.container,
+          darkMode && { backgroundColor: theme.background },
+        ]}
+      >
+        <Text
+          style={[
+            styles.petListTitle,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          Hewan tidak ditemukan
+        </Text>
         <Pressable onPress={() => router.replace("/pets")}>
-          <Text style={styles.seeAll}>‹ Kembali</Text>
+          <Text
+            style={[
+              styles.seeAll,
+              darkMode && { color: theme.accent },
+            ]}
+          >
+            ‹ Kembali
+          </Text>
         </Pressable>
       </View>
     );

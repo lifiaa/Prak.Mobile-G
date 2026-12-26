@@ -376,7 +376,8 @@ export default function Home() {
                 ? String(item.schedule_time).slice(0, 5)
                 : "—",
               location: item.location || "Lokasi belum ditentukan",
-            }));
+            }))
+            .slice(0, 3);
 
           if (isActive) {
             setUpcomingAppointments(mappedAppointments);
@@ -405,15 +406,15 @@ export default function Home() {
   const quickActions = [
     {
       title: "Notification",
-      subtitle: "Atur pengingat perawatan hewan",
+      subtitle: "Lihat inbox notifikasi PetCare+",
       icon: "notifications-outline" as const,
-      onPress: () => router.push("/notification"),
+      onPress: () => router.push("/notifications"),
     },
     {
-      title: "New",
-      subtitle: "Fitur baru live coding",
-      icon: "flower-outline" as const,
-      onPress: () => router.push("/new"),
+      title: "Jurnal Foto Hewan",
+      subtitle: "Abadikan momen hewan kesayangan",
+      icon: "camera-outline" as const,
+      onPress: () => router.push("/camera"),
     },
     {
       title: "Telephony",
@@ -434,10 +435,10 @@ export default function Home() {
       onPress: () => router.push("/pet-explorer"),
     },
     {
-      title: "App Lifecycle",
-      subtitle: "Pantau status aplikasi",
-      icon: "phone-portrait-outline" as const,
-      onPress: () => router.push("/lifecycle"),
+      title: "Pengingat",
+      subtitle: "Buat pengingat cepat perawatan",
+      icon: "alarm-outline" as const,
+      onPress: () => router.push("/reminders"),
     },
   ];
 

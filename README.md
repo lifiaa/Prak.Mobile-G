@@ -1,343 +1,163 @@
-# 🐾 PetCare
+# 🐾 PetCare+
 
-PetCare adalah aplikasi mobile berbasis **React Native + Expo** yang dirancang untuk membantu pengguna dalam mengelola data dan perawatan hewan peliharaan.
+**PetCare+** is a mobile application built with React Native and Expo to help users manage their pets and organize their daily care activities in one place.
 
-Project ini dikembangkan sebagai bagian dari **Praktikum Pemrograman Mobile** menggunakan TypeScript dan React Native. Pengembangan aplikasi dilakukan secara bertahap dari Modul 1 hingga modul berikutnya dengan penambahan fitur dan integrasi teknologi.
+The application provides tools for managing pet profiles, scheduling care activities, tracking care history, and receiving reminders.
 
-## 📱 Fitur Aplikasi
+## ✨ Key Features
 
-### 1. 🏠 Home / Dashboard
-- Greeting pengguna.
-- Ringkasan jumlah hewan peliharaan.
-- Ringkasan perawatan.
-- Jadwal perawatan terdekat.
-- Daftar hewan peliharaan.
+### Core Features
 
-### 2. 🐶 Manajemen Hewan
-- Menampilkan daftar hewan.
-- Menampilkan informasi dasar hewan.
-- Melihat detail hewan.
-- Menambahkan data hewan.
-- Mengisi nama, jenis, ras, dan umur hewan.
-- Validasi input data.
+- **Authentication** — User registration, login, and session management.
+- **Pet Management** — Add, view, edit, and delete pet profiles.
+- **Schedule Management** — Create, edit, and manage pet care schedules, including recurring schedules.
+- **Care History** — View completed care activities.
+- **Reminders & Notifications** — Set reminder preferences and receive local and push notifications.
 
-### 3. 🎨 Reusable UI Components
-- Custom Button.
-- Custom Input.
-- Penggunaan StyleSheet dan Inline Style.
-- Komponen UI yang dapat digunakan kembali.
+### Supporting Features
 
-### 4. 🌙 Dark Mode
-- Mengubah tampilan aplikasi menjadi Dark Mode.
-- Menyimpan preferensi tema menggunakan AsyncStorage.
-- Mempertahankan preferensi tema setelah aplikasi ditutup dan dibuka kembali.
+- **Pet Explorer** — Explore cat and dog information.
+- **Camera** — Capture and save photos.
+- **Location** — Access device location with user permission.
+- **Dark Mode** — Switch between light and dark appearance.
+- **Notification Inbox** — View notifications in the application.
 
-### 5. 🔔 Reminder & Push Notification
-- Membuat pengingat jadwal perawatan hewan.
-- Mengatur waktu pengingat sebelum jadwal berlangsung.
-- Menjadwalkan notifikasi lokal.
-- Mengelola pembatalan notifikasi ketika jadwal diubah atau dihapus.
-- Registrasi Expo Push Token.
-- Menyimpan token perangkat ke Supabase.
+## 🛠️ Tech Stack
 
-### 6. 📷 Camera
-- Mengakses kamera perangkat.
-- Mengambil foto.
-- Menyimpan hasil foto ke galeri perangkat menggunakan Expo Media Library.
+| Category        | Technologies                                       |
+| --------------- | -------------------------------------------------- |
+| Framework       | React Native, Expo                                 |
+| Language        | TypeScript                                         |
+| Navigation      | Expo Router                                        |
+| Backend         | Supabase                                           |
+| Authentication  | Supabase Auth, Expo Secure Store                   |
+| Local Storage   | AsyncStorage                                       |
+| Notifications   | Expo Notifications, Expo Push Notification Service |
+| Device Features | Expo Camera, Image Picker, Media Library, Location |
+| External API    | TheCatAPI, TheDogAPI                               |
+| Version Control | Git, GitHub                                        |
 
-### 7. ☁️ Supabase Integration
-- Menghubungkan aplikasi dengan Supabase.
-- Menyimpan data terkait aplikasi ke database.
-- Mengelola data pengingat dan push token.
-
-## 🛠️ Teknologi
-
-Project ini menggunakan teknologi berikut:
-
-- React Native
-- Expo
-- TypeScript
-- Expo Router
-- AsyncStorage
-- Expo Notifications
-- Expo Device
-- Expo Constants
-- Expo Media Library
-- Supabase
-- JavaScript / JSX Ecosystem
-- Git & GitHub
-
-## 📂 Struktur Project
-
-Berikut gambaran struktur project PetCare:
+## 📁 Project Structure
 
 ```text
-Prak.Mobile-G/
-├── assets/
+PetCare/
+├── assets/                  # Images, icons, and static assets
 ├── src/
-│   ├── app/
-│   │   ├── _layout.tsx
-│   │   ├── index.tsx
-│   │   ├── add-pet.tsx
-│   │   ├── petCareAI.tsx
-│   │   └── pets/
-│   │       ├── _layout.tsx
-│   │       ├── index.tsx
-│   │       └── [id].tsx
-│   ├── components/
-│   ├── constants/
-│   ├── context/
-│   │   ├── PetContext.tsx
-│   │   └── ThemeContext.tsx
-│   ├── data/
-│   ├── docs/
-│   ├── hooks/
-│   ├── services/
-│   │   ├── notificationService.ts
-│   │   └── scheduleService.ts
-│   ├── types/
-│   │   └── pet.ts
-│   ├── utils/
-│   └── styles.ts
+│   ├── app/                 # Application screens and routes
+│   ├── components/          # Reusable UI components
+│   ├── context/             # Application context and state
+│   ├── hooks/               # Custom React hooks
+│   ├── lib/                 # External service configurations
+│   ├── services/             # Application service logic
+│   ├── types/                # TypeScript definitions
+│   └── utils/                # Utility functions
 ├── supabase/
-│   └── migrations/
-│       └── 202612220001_add_offset_minutes_to_care_reminders.sql
-├── package.json
-├── package-lock.json
+│   └── migrations/           # Database migrations
 ├── app.json
-├── tsconfig.json
-├── README.md
-└── .gitignore
+├── eas.json
+├── package.json
+└── README.md
 ```
 
+## 🚀 Getting Started
 
-## ⚙️ Instalasi dan Persiapan
+### Prerequisites
 
-### 1. Clone Repository
+Before running the application, make sure you have:
+
+- Node.js and npm installed.
+- Git installed.
+- Expo-compatible development environment.
+- Android device or emulator for Android testing.
+
+### 1. Clone the Repository
 
 ```bash
-git clone <URL_REPOSITORY>
-```
-
-Masuk ke direktori project:
-
-```bash
+git clone https://github.com/lifiaa/Prak.Mobile-G.git
 cd Prak.Mobile-G
 ```
 
 ### 2. Install Dependencies
 
-Jalankan perintah:
-
 ```bash
 npm install
 ```
 
-Pastikan package Expo yang dibutuhkan sudah tersedia. Jika belum, instal menggunakan:
+### 3. Configure Environment Variables
 
-```bash
-npx expo install expo-notifications expo-device expo-constants expo-media-library
-```
-
-Jika menggunakan AsyncStorage:
-
-```bash
-npx expo install @react-native-async-storage/async-storage
-```
-
-Jika menggunakan Supabase:
-
-```bash
-npm install @supabase/supabase-js
-```
-
-Dependencies Tambahan — Modul 6
-
-Untuk mendukung implementasi fitur Modul 6, PetCare juga menggunakan beberapa package berikut:
-
-Push Notification & Local Notification
-```bash
-npx expo install expo-notifications expo-device expo-constants
-```
-
-Haptic Feedback
-```bash
-npx expo install expo-haptics
-```
-
-Secure Storage
-```bash
-npx expo install expo-secure-store
-```
-
-Camera & Media Library
-```bash
-npx expo install expo-camera expo-media-library expo-image-picker
-```
-
-Catatan: Package di atas digunakan untuk mendukung registrasi push token, pengelolaan notifikasi, haptic feedback, penyimpanan data sensitif, serta akses kamera dan galeri. Beberapa package mungkin sudah tercantum pada dependencies project.
-Tidak perlu menginstal ulang package yang sudah tersedia di project.
-
-### 3. Konfigurasi Environment
-
-Pastikan konfigurasi Supabase sudah disesuaikan dengan project masing-masing.
-
-Contoh file `.env`:
+Create a `.env` file in the project root and provide the required Supabase credentials:
 
 ```env
-EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
-EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-Sesuaikan nama variabel dengan yang digunakan pada file konfigurasi Supabase di project.
+Use the credentials from your own Supabase project. Do not commit private credentials or service-role keys to the repository.
 
-Jangan mengunggah file `.env` yang berisi kredensial pribadi ke repository publik.
+### 4. Configure Firebase (Android)
 
-### 4. Konfigurasi EAS Project ID
+For Android push notification configuration:
 
-Pastikan aplikasi memiliki EAS Project ID yang sesuai pada konfigurasi Expo.
+1. Obtain the Firebase configuration file `google-services.json` from your Firebase project.
+2. Place the file in the project root directory.
+3. Make sure the Firebase Android package matches the application configuration.
 
-Contoh:
+Do not upload private configuration files or credentials to a public repository.
 
-```json
-{
-  "expo": {
-    "extra": {
-      "eas": {
-        "projectId": "YOUR_EAS_PROJECT_ID"
-      }
-    }
-  }
-}
+### 5. Configure Supabase Database
+
+Make sure the required Supabase tables, policies, Storage configuration, and Edge Functions are available in your project.
+
+The repository includes a database migration:
+
+```text
+supabase/migrations/202612210001_add_reminder_offset_minutes.sql
 ```
 
-Project ID digunakan dalam proses pengambilan Expo Push Token.
+Apply the migration to the corresponding Supabase database when setting up a fresh environment.
 
-### 5. Menjalankan Aplikasi
+## ▶️ Running the Application
 
-Jalankan aplikasi menggunakan:
+Start the Expo development server:
 
 ```bash
-npx expo start -c
+npx expo start
 ```
 
-Kemudian buka aplikasi melalui perangkat atau emulator yang didukung.
+Run on Android:
 
-Untuk pengujian push notification, gunakan perangkat fisik dan konfigurasi development build yang sesuai.
-
-## 🗄️ Konfigurasi Database Supabase
-
-Beberapa fitur PetCare menggunakan Supabase sebagai layanan backend dan database.
-
-### 1. Penambahan Kolom offset_minutes
-
-Kolom `offset_minutes` digunakan untuk menyimpan jarak waktu pengingat sebelum jadwal perawatan berlangsung.
-
-Buka **Supabase Dashboard → SQL Editor**, kemudian jalankan:
-
-```sql
-ALTER TABLE public.care_reminders
-ADD COLUMN IF NOT EXISTS offset_minutes INTEGER NOT NULL DEFAULT 0;
-
-NOTIFY pgrst, 'reload schema';
+```bash
+npm run android
 ```
 
-Contoh nilai `offset_minutes`:
+Run on Web:
 
-| Waktu Pengingat | Nilai |
-|---|---:|
-| 10 menit sebelumnya | 10 |
-| 30 menit sebelumnya | 30 |
-| 1 jam sebelumnya | 60 |
-| 1 hari sebelumnya | 1440 |
-
-### 2. UNIQUE Constraint pada push_tokens
-
-Tabel `push_tokens` perlu memiliki UNIQUE constraint pada kombinasi `user_id` dan `expo_push_token` agar proses `upsert` dapat berjalan sesuai konfigurasi kode.
-
-Jalankan SQL berikut jika constraint tersebut belum tersedia:
-
-```sql
-ALTER TABLE public.push_tokens
-ADD CONSTRAINT push_tokens_user_id_expo_push_token_key
-UNIQUE (user_id, expo_push_token);
-
-NOTIFY pgrst, 'reload schema';
+```bash
+npm run web
 ```
 
-**Catatan:** Pastikan tidak terdapat data duplikat pada kombinasi kedua kolom sebelum menambahkan constraint.
+## 🧪 Code Quality
 
-## 🧩 Implementasi Custom & Pre-built Async Function
+Run the project lint command:
 
-Pada aplikasi PetCare, penerapan Custom dan Pre-built Async Function diimplementasikan pada fitur Dark Mode menggunakan AsyncStorage.
+```bash
+npm run lint
+```
 
-### Firebase Configuration (Google Services)
+## 📝 Notes
 
-PetCare juga menggunakan Firebase untuk mendukung konfigurasi layanan Push Notification pada platform Android melalui Firebase Cloud Messaging (FCM).
+- The application uses Supabase for authentication and backend data management.
+- Native authentication session storage uses Expo Secure Store.
+- Dark Mode preferences are stored locally using AsyncStorage.
+- Push notification functionality requires the appropriate Expo and Firebase configuration.
+- Some device features, including camera, location, and push notifications, may require a physical device for complete testing.
 
-Integrasi ini merupakan bagian dari implementasi Modul 6.
+## 📖 User Documentation
 
-File konfigurasi Firebase yang digunakan:
-`google-services.json`
+For detailed instructions on navigating the application and using its features, see [`USER_GUIDE.md`](./USER_GUIDE.md).
 
-File tersebut diperoleh melalui Firebase Console setelah aplikasi Android didaftarkan pada project Firebase.
+## 👥 Project
 
-Langkah Konfigurasi
-1. Membuat atau menggunakan project Firebase.
-2. Mendaftarkan aplikasi Android menggunakan Android package name yang sesuai.
-3. Mengunduh file "google-services.json" dari Firebase Console.
-4. Meletakkan file tersebut pada direktori utama project.
-5. Menghubungkan konfigurasi Google Services dengan konfigurasi Expo Android.
+Developed as part of a Mobile Programming course project.
 
-### Custom Async Function
-
-- `loadTheme()`: Mengambil preferensi tema pengguna yang sebelumnya disimpan.
-- `saveTheme()`: Menyimpan perubahan preferensi tema pengguna.
-
-### Pre-built Async Function
-
-- `AsyncStorage.getItem()`: Mengambil data preferensi tema dari penyimpanan lokal.
-- `AsyncStorage.setItem()`: Menyimpan preferensi tema ke penyimpanan lokal.
-
-### Hasil Pengujian
-
-Pengujian dilakukan dengan mengaktifkan Dark Mode, kemudian menutup dan membuka kembali aplikasi PetCare.
-
-Hasil pengujian menunjukkan bahwa preferensi Dark Mode tetap tersimpan dan diterapkan setelah aplikasi dibuka kembali.
-
-**Kesimpulan:** Implementasi Custom dan Pre-built Async Function berhasil diterapkan pada fitur Dark Mode. AsyncStorage memungkinkan aplikasi menyimpan dan mengambil preferensi tema pengguna secara asynchronous.
-
-## 🧪 Pengujian Fitur
-
-Setelah instalasi dan konfigurasi selesai, lakukan pengujian berikut:
-
-| No. | Fitur | Pengujian |
-|---:|---|---|
-| 1 | Dashboard | Memastikan ringkasan dan data hewan ditampilkan. |
-| 2 | Manajemen Hewan | Menambahkan dan melihat detail hewan. |
-| 3 | Dark Mode | Mengubah tema dan memeriksa persistensi setelah aplikasi dibuka kembali. |
-| 4 | Reminder | Membuat jadwal dan menentukan waktu pengingat. |
-| 5 | Local Notification | Memastikan notifikasi muncul sesuai jadwal. |
-| 6 | Push Notification | Memastikan token berhasil diperoleh dan disimpan ke Supabase. |
-| 7 | Camera | Mengambil foto menggunakan kamera perangkat. |
-| 8 | Media Library | Memastikan foto berhasil disimpan ke galeri. |
-
-## ⚠️ Catatan Pengembangan
-
-- Pastikan seluruh dependencies telah terpasang sebelum menjalankan aplikasi.
-- Pastikan konfigurasi Supabase dan EAS Project ID sudah benar.
-- Jalankan SQL migration sebelum menguji fitur pengingat.
-- Push notification perlu diuji menggunakan perangkat fisik.
-- Pastikan izin kamera, galeri, dan notifikasi telah diberikan.
-- Perubahan konfigurasi native dapat memerlukan development build baru.
-- Pengujian setiap fitur perlu dilakukan sebelum membuat APK final.
-
-## 👥 Pengembangan Project
-
-PetCare dikembangkan sebagai project praktikum yang dilakukan secara bertahap. Setiap modul menjadi bagian dari proses pengembangan aplikasi dengan penambahan fitur, integrasi teknologi, dan penyempurnaan fungsionalitas.
-
-Project ini menggunakan Git dan GitHub sebagai sarana version control serta kolaborasi selama proses pengembangan.
-
----
-
-**🐾 PetCare — Making Pet Care Easier, One Paw at a Time.**
+**Repository:** [PetCare+ on GitHub](https://github.com/lifiaa/Prak.Mobile-G)

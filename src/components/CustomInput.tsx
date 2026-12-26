@@ -1,19 +1,33 @@
-
 import { forwardRef } from "react";
 import {
   StyleSheet,
   TextInput,
   type TextInputProps,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
+import { themeColors } from "../styles";
 
 const CustomInput = forwardRef<TextInput, TextInputProps>(
-  (props, ref) => {
+  ({ placeholderTextColor, style, ...props }, ref) => {
+    const { darkMode } = useTheme();
+    const theme = darkMode ? themeColors.dark : themeColors.light;
+
     return (
       <TextInput
         ref={ref}
         {...props}
-        style={[styles.input, props.style]}
-        placeholderTextColor="#718090"
+        style={[
+          styles.input,
+          darkMode && {
+            backgroundColor: theme.field,
+            borderColor: theme.border,
+            color: theme.fieldText,
+          },
+          style,
+        ]}
+        placeholderTextColor={
+          placeholderTextColor ?? (darkMode ? theme.placeholder : "#718090")
+        }
       />
     );
   }

@@ -8,13 +8,19 @@ import {
   StatusBar,
   ScrollView,
   StyleSheet,
+  Linking,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "../context/ThemeContext";
 import { themeColors } from "../styles";
-import { getCurrentLocation } from "../services/locationService";
+import {
+  getCurrentLocation,
+  LocationServiceError,
+  type LocationErrorCode,
+} from "../services/locationService";
 
 type LocationCoordinates = {
   latitude: number;
@@ -30,18 +36,36 @@ export default function LocationScreen() {
   const [location, setLocation] = useState<LocationCoordinates | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState<LocationErrorCode | null>(null);
+
+  const handleOpenSettings = async () => {
+    try {
+      await Linking.openSettings();
+    } catch {
+      setError("Tidak dapat membuka Pengaturan perangkat secara otomatis.");
+      setErrorCode(null);
+    }
+  };
 
   const handleGetLocation = async () => {
     setLoading(true);
     setError("");
+    setErrorCode(null);
 
     try {
       const result = await getCurrentLocation();
       setLocation(result);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal mengambil lokasi"
-      );
+      setLocation(null);
+      if (err instanceof LocationServiceError) {
+        setErrorCode(err.code);
+        setError(err.message);
+      } else {
+        setErrorCode("LOCATION_UNAVAILABLE");
+        setError(
+          err instanceof Error ? err.message : "Gagal mengambil lokasi"
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -204,7 +228,27 @@ export default function LocationScreen() {
               size={21}
               color="#D9534F"
             />
-            <Text style={styles.errorText}>{error}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.errorText}>{error}</Text>
+              {Platform.OS !== "web" &&
+                (errorCode === "PERMISSION_BLOCKED" ||
+                  errorCode === "SERVICES_DISABLED") && (
+                  <TouchableOpacity
+                    onPress={handleOpenSettings}
+                    activeOpacity={0.75}
+                    style={{ marginTop: 8, alignSelf: "flex-start" }}
+                  >
+                    <Text
+                      style={[
+                        styles.errorText,
+                        { fontWeight: "800", textDecorationLine: "underline" },
+                      ]}
+                    >
+                      Buka Pengaturan
+                    </Text>
+                  </TouchableOpacity>
+                )}
+            </View>
           </View>
         )}
 

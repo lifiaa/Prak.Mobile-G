@@ -153,16 +153,30 @@ export default function EditPet() {
 
   if (!pet) {
     return (
-      <View style={localStyles.center}>
-        <Text>Hewan tidak ditemukan.</Text>
+      <View
+        style={[
+          localStyles.center,
+          darkMode && { backgroundColor: theme.background },
+        ]}
+      >
+        <Text style={darkMode ? { color: theme.text } : undefined}>
+          Hewan tidak ditemukan.
+        </Text>
       </View>
     );
   }
 
   if (pet.isDefault) {
     return (
-      <View style={localStyles.center}>
-        <Text>Data hewan bawaan tidak dapat diedit.</Text>
+      <View
+        style={[
+          localStyles.center,
+          darkMode && { backgroundColor: theme.background },
+        ]}
+      >
+        <Text style={darkMode ? { color: theme.text } : undefined}>
+          Data hewan bawaan tidak dapat diedit.
+        </Text>
       </View>
     );
   }

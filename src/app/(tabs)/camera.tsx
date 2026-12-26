@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  StatusBar,
 } from "react-native";
 import {
   CameraView,
@@ -16,8 +17,12 @@ import {
 } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import * as MediaLibrary from "expo-media-library/legacy";
+import { useTheme } from "../../context/ThemeContext";
+import { themeColors } from "../../styles";
 
 export default function CameraScreen() {
+  const { darkMode } = useTheme();
+  const theme = darkMode ? themeColors.dark : themeColors.light;
   const [permission, requestPermission] = useCameraPermissions();
   const [mediaPermission, requestMediaPermission] =
   MediaLibrary.usePermissions();
@@ -100,9 +105,26 @@ export default function CameraScreen() {
 
   if (!permission) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#263F73" />
-        <Text style={styles.loadingText}>
+      <View
+        style={[
+          styles.center,
+          darkMode && { backgroundColor: theme.background },
+        ]}
+      >
+        <StatusBar
+          barStyle={darkMode ? "light-content" : "dark-content"}
+          backgroundColor={darkMode ? theme.background : "#F3F6FC"}
+        />
+        <ActivityIndicator
+          size="large"
+          color={darkMode ? theme.accent : "#263F73"}
+        />
+        <Text
+          style={[
+            styles.loadingText,
+            darkMode && { color: theme.subtitle },
+          ]}
+        >
           Memeriksa izin kamera...
         </Text>
       </View>
@@ -111,34 +133,66 @@ export default function CameraScreen() {
 
   if (!permission.granted) {
     return (
-      <View style={styles.center}>
-        <View style={styles.permissionIcon}>
+      <View
+        style={[
+          styles.center,
+          darkMode && { backgroundColor: theme.background },
+        ]}
+      >
+        <StatusBar
+          barStyle={darkMode ? "light-content" : "dark-content"}
+          backgroundColor={darkMode ? theme.background : "#F3F6FC"}
+        />
+        <View
+          style={[
+            styles.permissionIcon,
+            darkMode && { backgroundColor: theme.field },
+          ]}
+        >
           <Ionicons
             name="camera-outline"
             size={42}
-            color="#263F73"
+            color={darkMode ? theme.accent : "#263F73"}
           />
         </View>
 
-        <Text style={styles.title}>
+        <Text
+          style={[
+            styles.title,
+            darkMode && { color: theme.text },
+          ]}
+        >
           Izin Kamera Dibutuhkan
         </Text>
 
-        <Text style={styles.description}>
+        <Text
+          style={[
+            styles.description,
+            darkMode && { color: theme.subtitle },
+          ]}
+        >
           PetCare+ membutuhkan akses kamera untuk
           mengabadikan momen hewan kesayanganmu.
         </Text>
 
         <Pressable
-          style={styles.primaryButton}
+          style={[
+            styles.primaryButton,
+            darkMode && { backgroundColor: theme.button },
+          ]}
           onPress={requestPermission}
         >
           <Ionicons
             name="camera"
             size={19}
-            color="#FFFFFF"
+            color={darkMode ? theme.buttonText : "#FFFFFF"}
           />
-          <Text style={styles.primaryButtonText}>
+          <Text
+            style={[
+              styles.primaryButtonText,
+              darkMode && { color: theme.buttonText },
+            ]}
+          >
             Berikan Izin Kamera
           </Text>
         </Pressable>
@@ -148,55 +202,99 @@ export default function CameraScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[
+        styles.container,
+        darkMode && { backgroundColor: theme.background },
+      ]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
+      <StatusBar
+        barStyle={darkMode ? "light-content" : "dark-content"}
+        backgroundColor={darkMode ? theme.background : "#F3F6FC"}
+      />
+
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>
+          <Text
+            style={[
+              styles.headerTitle,
+              darkMode && { color: theme.text },
+            ]}
+          >
             PetCare+ Camera
           </Text>
-          <Text style={styles.headerSubtitle}>
+          <Text
+            style={[
+              styles.headerSubtitle,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
             Abadikan momen hewan kesayanganmu.
           </Text>
         </View>
 
-        <View style={styles.headerIcon}>
+        <View
+          style={[
+            styles.headerIcon,
+            darkMode && { backgroundColor: theme.field },
+          ]}
+        >
           <Ionicons
             name="camera-outline"
             size={25}
-            color="#263F73"
+            color={darkMode ? theme.accent : "#263F73"}
           />
         </View>
       </View>
 
       {/* Camera / Photo Preview */}
-      <View style={styles.cameraCard}>
+      <View
+        style={[
+          styles.cameraCard,
+          darkMode && {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+          },
+        ]}
+      >
         <View style={styles.cameraHeader}>
           <View style={styles.liveIndicator}>
             <View style={styles.liveDot} />
-            <Text style={styles.liveText}>
+            <Text
+              style={[
+                styles.liveText,
+                darkMode && { color: theme.subtitle },
+              ]}
+            >
               {photoUri ? "PHOTO PREVIEW" : "CAMERA ACTIVE"}
             </Text>
           </View>
 
           {!photoUri && (
             <Pressable
-              style={styles.flipButton}
+              style={[
+                styles.flipButton,
+                darkMode && { backgroundColor: theme.field },
+              ]}
               onPress={toggleCamera}
             >
               <Ionicons
                 name="camera-reverse-outline"
                 size={22}
-                color="#263F73"
+                color={darkMode ? theme.accent : "#263F73"}
               />
             </Pressable>
           )}
         </View>
 
-        <View style={styles.cameraContainer}>
+        <View
+          style={[
+            styles.cameraContainer,
+            darkMode && { backgroundColor: theme.field },
+          ]}
+        >
           {photoUri ? (
             <Image
               source={{ uri: photoUri }}
@@ -228,59 +326,89 @@ export default function CameraScreen() {
         {photoUri ? (
           <View style={styles.previewActions}>
             <Pressable
-              style={styles.retakeButton}
+              style={[
+                styles.retakeButton,
+                darkMode && { backgroundColor: theme.field },
+              ]}
               onPress={retakePicture}
             >
               <Ionicons
                 name="refresh-outline"
                 size={19}
-                color="#263F73"
+                color={darkMode ? theme.accent : "#263F73"}
               />
-              <Text style={styles.retakeText}>
+              <Text
+                style={[
+                  styles.retakeText,
+                  darkMode && { color: theme.accent },
+                ]}
+              >
                 Foto Ulang
               </Text>
             </Pressable>
 
             <Pressable
-              style={styles.saveButton}
+              style={[
+                styles.saveButton,
+                darkMode && { backgroundColor: theme.button },
+              ]}
               onPress={savePicture}
             >
               <Ionicons
                 name="checkmark-circle-outline"
                 size={19}
-                color="#FFFFFF"
+                color={darkMode ? theme.buttonText : "#FFFFFF"}
               />
-              <Text style={styles.saveText}>
+              <Text
+                style={[
+                  styles.saveText,
+                  darkMode && { color: theme.buttonText },
+                ]}
+              >
                 Selesai
               </Text>
             </Pressable>
           </View>
         ) : (
           <View style={styles.captureSection}>
-            <Text style={styles.captureDescription}>
+            <Text
+              style={[
+                styles.captureDescription,
+                darkMode && { color: theme.subtitle },
+              ]}
+            >
               Arahkan kamera ke hewan kesayanganmu.
             </Text>
 
             <Pressable
               style={[
                 styles.captureButton,
+                darkMode && {
+                  backgroundColor: theme.button,
+                  borderColor: theme.field,
+                },
                 takingPhoto && styles.buttonDisabled,
               ]}
               onPress={takePicture}
               disabled={takingPhoto}
             >
               {takingPhoto ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={darkMode ? theme.buttonText : "#FFFFFF"} />
               ) : (
                 <Ionicons
                   name="camera"
                   size={27}
-                  color="#FFFFFF"
+                  color={darkMode ? theme.buttonText : "#FFFFFF"}
                 />
               )}
             </Pressable>
 
-            <Text style={styles.captureLabel}>
+            <Text
+              style={[
+                styles.captureLabel,
+                darkMode && { color: theme.text },
+              ]}
+            >
               Ambil Foto
             </Text>
           </View>
@@ -288,28 +416,56 @@ export default function CameraScreen() {
       </View>
 
       {/* Information */}
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
+      <View
+        style={[
+          styles.infoCard,
+          darkMode && {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.infoIcon,
+            darkMode && { backgroundColor: theme.field },
+          ]}
+        >
           <Ionicons
             name="paw-outline"
             size={24}
-            color="#263F73"
+            color={darkMode ? theme.accent : "#263F73"}
           />
         </View>
 
         <View style={styles.infoContent}>
-          <Text style={styles.infoTitle}>
+          <Text
+            style={[
+              styles.infoTitle,
+              darkMode && { color: theme.text },
+            ]}
+          >
             Pet Photo Journal
           </Text>
 
-          <Text style={styles.infoDescription}>
+          <Text
+            style={[
+              styles.infoDescription,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
             Dokumentasikan momen dan perkembangan
             hewan kesayanganmu melalui foto.
           </Text>
         </View>
       </View>
 
-      <Text style={styles.footerText}>
+      <Text
+        style={[
+          styles.footerText,
+          darkMode && { color: theme.subtitle },
+        ]}
+      >
         PetCare+ · Care for Every Paw
       </Text>
     </ScrollView>

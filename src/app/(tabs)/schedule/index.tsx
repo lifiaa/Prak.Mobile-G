@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   ActivityIndicator,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -13,10 +14,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { Calendar, DateData } from "react-native-calendars";
 import { useTheme } from "../../../context/ThemeContext";
 import { usePets } from "../../../context/PetContext";
-import { getSchedules } from "../../../services/scheduleService";
+import {
+  getSchedules,
+  completeSchedule,
+  cancelSchedule,
+  deleteSchedule,
+} from "../../../services/scheduleService";
 import type { CareSchedule } from "../../../types/schedule";
 
-type ScheduleTab = "calendar" | "schedules" | "history";
+type ScheduleTab = "calendar" | "history";
+type ActionType = "complete" | "cancel" | "delete";
 
 const getLocalDate = (date: Date) => {
   const year = date.getFullYear();
@@ -38,6 +45,12 @@ export default function ScheduleScreen() {
   const [currentMonth, setCurrentMonth] = useState(
     getLocalDate(new Date())
   );
+  const [selectedSchedule, setSelectedSchedule] =
+    useState<CareSchedule | null>(null);
+  const [selectedAction, setSelectedAction] =
+    useState<ActionType | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [message, setMessage] = useState("");
 
   const colors = {
     background: darkMode ? "#101827" : "#F1F5F9",
@@ -49,6 +62,8 @@ export default function ScheduleScreen() {
     border: darkMode ? "#3A4B60" : "#CBD5E1",
     inactive: darkMode ? "#8394A8" : "#A0AFC0",
     selectedText: "#FFFFFF",
+    danger: "#D9534F",
+    modalOverlay: "rgba(0,0,0,0.5)",
   };
 
   const loadSchedules = useCallback(async () => {
@@ -123,11 +138,6 @@ export default function ScheduleScreen() {
       icon: "calendar-outline" as const,
     },
     {
-      id: "schedules" as const,
-      label: "Schedules",
-      icon: "list-outline" as const,
-    },
-    {
       id: "history" as const,
       label: "History",
       icon: "time-outline" as const,
@@ -145,6 +155,93 @@ export default function ScheduleScreen() {
   const handleDayPress = (day: DateData) => {
     setSelectedDate(day.dateString);
   };
+
+  const openConfirmation = (schedule: CareSchedule, action: ActionType) => {
+    setSelectedSchedule(schedule);
+    setSelectedAction(action);
+  };
+
+  const closeConfirmation = () => {
+    if (processing) return;
+    setSelectedSchedule(null);
+    setSelectedAction(null);
+  };
+
+  const getConfirmationContent = () => {
+    switch (selectedAction) {
+      case "complete":
+        return {
+          title: "Selesaikan Perawatan",
+          description: `Tandai ${selectedSchedule?.title} untuk ${selectedSchedule ? getPetName(selectedSchedule.pet_id) : "pet"} sebagai selesai?`,
+          button: "Ya, Selesaikan",
+          icon: "checkmark-circle-outline" as const,
+          color: colors.primary,
+        };
+      case "cancel":
+        return {
+          title: "Batalkan Jadwal",
+          description: `Apakah kamu yakin ingin membatalkan jadwal ${selectedSchedule?.title}?`,
+          button: "Ya, Batalkan",
+          icon: "close-circle-outline" as const,
+          color: "#C58B25",
+        };
+      case "delete":
+        return {
+          title: "Hapus Jadwal",
+          description:
+            "Jadwal ini akan dihapus secara permanen dan tidak dapat dikembalikan. Lanjutkan?",
+          button: "Ya, Hapus",
+          icon: "trash-outline" as const,
+          color: colors.danger,
+        };
+      default:
+        return null;
+    }
+  };
+
+  const handleConfirmAction = async () => {
+    if (!selectedSchedule || !selectedAction || processing) return;
+
+    setProcessing(true);
+
+    try {
+      if (selectedAction === "complete") {
+        await completeSchedule(selectedSchedule.id);
+      } else if (selectedAction === "cancel") {
+        await cancelSchedule(selectedSchedule.id);
+      } else {
+        await deleteSchedule(selectedSchedule.id);
+      }
+
+      setSchedules((current) =>
+        current.filter((item) => item.id !== selectedSchedule.id)
+      );
+
+      setSelectedSchedule(null);
+      setSelectedAction(null);
+
+      if (selectedAction === "complete") {
+        setMessage("Perawatan berhasil ditandai selesai.");
+      } else if (selectedAction === "cancel") {
+        setMessage("Jadwal berhasil dibatalkan.");
+      } else {
+        setMessage("Jadwal berhasil dihapus.");
+      }
+
+      await loadSchedules();
+    } catch (error) {
+      console.error("Gagal memproses jadwal:", error);
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat memproses jadwal."
+      );
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const confirmation = getConfirmationContent();
 
   return (
     <SafeAreaView
@@ -238,15 +335,6 @@ export default function ScheduleScreen() {
             );
           })}
         </View>
-
-        <Pressable
-          onPress={() => router.push("/reminders")}
-          style={[styles.reminderShortcut, { backgroundColor: colors.card, borderColor: colors.border }]}
-        >
-          <Ionicons name="notifications-outline" size={18} color={colors.primary} />
-          <Text style={[styles.reminderShortcutText, { color: colors.text }]}>Pengingat Mandiri</Text>
-          <Ionicons name="chevron-forward" size={17} color={colors.subtitle} />
-        </Pressable>
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -428,71 +516,278 @@ export default function ScheduleScreen() {
                 },
               ]}
             >
-              <View
-                style={[
-                  styles.scheduleIcon,
-                  {
-                    backgroundColor: darkMode
-                      ? "#263B55"
-                      : "#E5EDF6",
-                  },
-                ]}
-              >
-                <Text style={{ fontSize: 25 }}>
-                  {getPetIcon(schedule.pet_id)}
-                </Text>
+              <View style={styles.scheduleCardTop}>
+                <View
+                  style={[
+                    styles.scheduleIcon,
+                    {
+                      backgroundColor: darkMode
+                        ? "#263B55"
+                        : "#E5EDF6",
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: 25 }}>
+                    {getPetIcon(schedule.pet_id)}
+                  </Text>
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.scheduleTitle,
+                      { color: colors.text },
+                    ]}
+                  >
+                    {schedule.title}
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.scheduleSubtitle,
+                      { color: colors.subtitle },
+                    ]}
+                  >
+                    {getPetName(schedule.pet_id)} · {schedule.category}
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.scheduleSubtitle,
+                      { color: colors.subtitle },
+                    ]}
+                  >
+                    {schedule.schedule_time?.slice(0, 5) ??
+                      "Waktu belum ditentukan"}
+                  </Text>
+                </View>
               </View>
 
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={[
-                    styles.scheduleTitle,
-                    { color: colors.text },
-                  ]}
-                >
-                  {schedule.title}
-                </Text>
+              {schedule.location && (
+                <View style={styles.infoRow}>
+                  <Ionicons
+                    name="location-outline"
+                    size={15}
+                    color={colors.primary}
+                  />
+                  <Text style={[styles.infoText, { color: colors.subtitle }]}>
+                    {schedule.location}
+                  </Text>
+                </View>
+              )}
 
-                <Text
-                  style={[
-                    styles.scheduleSubtitle,
-                    { color: colors.subtitle },
-                  ]}
-                >
-                  {getPetName(schedule.pet_id)} · {schedule.category}
+              {schedule.notes && (
+                <Text style={[styles.notes, { color: colors.subtitle }]}>
+                  {schedule.notes}
                 </Text>
+              )}
 
-                <Text
+              <View
+                style={[
+                  styles.actions,
+                  { borderTopColor: colors.border },
+                ]}
+              >
+                <Pressable
+                  onPress={() =>
+                    router.push({
+                      pathname: "/schedule/edit",
+                      params: { id: schedule.id },
+                    })
+                  }
+                  disabled={processing}
                   style={[
-                    styles.scheduleSubtitle,
-                    { color: colors.subtitle },
+                    styles.deleteButton,
+                    { backgroundColor: darkMode ? "#263B55" : "#E5EDF6" },
+                  ]}
+                  accessibilityLabel="Edit jadwal"
+                >
+                  <Ionicons
+                    name="create-outline"
+                    size={17}
+                    color={colors.primary}
+                  />
+                </Pressable>
+
+                <Pressable
+                  onPress={() => openConfirmation(schedule, "complete")}
+                  disabled={processing}
+                  style={[
+                    styles.actionButton,
+                    { backgroundColor: colors.primary },
                   ]}
                 >
-                  {schedule.schedule_time?.slice(0, 5) ??
-                    "Waktu belum ditentukan"}
-                </Text>
+                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Text style={styles.actionText}>Selesai</Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => openConfirmation(schedule, "cancel")}
+                  disabled={processing}
+                  style={[
+                    styles.actionButton,
+                    { backgroundColor: "#D99A3420" },
+                  ]}
+                >
+                  <Ionicons name="close" size={16} color="#C58B25" />
+                  <Text style={[styles.actionText, { color: "#C58B25" }]}>
+                    Batal
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => openConfirmation(schedule, "delete")}
+                  disabled={processing}
+                  style={[
+                    styles.deleteButton,
+                    { backgroundColor: "#D9534F18" },
+                  ]}
+                >
+                  <Ionicons
+                    name="trash-outline"
+                    size={17}
+                    color={colors.danger}
+                  />
+                </Pressable>
               </View>
             </View>
           ))
         )}
+      </ScrollView>
 
-        <Pressable
-          onPress={() => router.push("/schedule/add")}
+      <Modal
+        visible={selectedSchedule !== null && selectedAction !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={closeConfirmation}
+      >
+        <View
           style={[
-            styles.createButton,
-            { backgroundColor: colors.primary },
+            styles.modalOverlay,
+            { backgroundColor: colors.modalOverlay },
           ]}
         >
-          <Ionicons
-            name="add-circle-outline"
-            size={21}
-            color="#FFFFFF"
-          />
-          <Text style={styles.createButtonText}>
-            Create New Schedule
-          </Text>
-        </Pressable>
-      </ScrollView>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            {confirmation && (
+              <>
+                <View
+                  style={[
+                    styles.modalIcon,
+                    { backgroundColor: `${confirmation.color}20` },
+                  ]}
+                >
+                  <Ionicons
+                    name={confirmation.icon}
+                    size={32}
+                    color={confirmation.color}
+                  />
+                </View>
+
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {confirmation.title}
+                </Text>
+
+                <Text
+                  style={[
+                    styles.modalDescription,
+                    { color: colors.subtitle },
+                  ]}
+                >
+                  {confirmation.description}
+                </Text>
+
+                <View style={styles.modalActions}>
+                  <Pressable
+                    onPress={closeConfirmation}
+                    disabled={processing}
+                    style={[
+                      styles.modalButton,
+                      styles.secondaryButton,
+                      { borderColor: colors.border },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.secondaryButtonText,
+                        { color: colors.text },
+                      ]}
+                    >
+                      Kembali
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={handleConfirmAction}
+                    disabled={processing}
+                    style={[
+                      styles.modalButton,
+                      { backgroundColor: confirmation.color },
+                    ]}
+                  >
+                    {processing ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.confirmButtonText}>
+                        {confirmation.button}
+                      </Text>
+                    )}
+                  </Pressable>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={message.length > 0}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMessage("")}
+      >
+        <View
+          style={[
+            styles.modalOverlay,
+            { backgroundColor: colors.modalOverlay },
+          ]}
+        >
+          <View
+            style={[
+              styles.messageCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Ionicons
+              name="information-circle-outline"
+              size={34}
+              color={colors.primary}
+            />
+            <Text style={[styles.messageText, { color: colors.text }]}>
+              {message}
+            </Text>
+            <Pressable
+              onPress={() => setMessage("")}
+              style={[
+                styles.messageButton,
+                { backgroundColor: colors.primary },
+              ]}
+            >
+              <Text style={styles.confirmButtonText}>OK</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -698,14 +993,138 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 15,
     marginBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 13,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 3,
+  },
+  scheduleCardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    marginTop: 10,
+  },
+  infoText: {
+    fontSize: 11,
+  },
+  notes: {
+    fontSize: 11,
+    lineHeight: 17,
+    marginTop: 8,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderTopWidth: 1,
+    marginTop: 12,
+    paddingTop: 12,
+    gap: 8,
+  },
+  actionButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderRadius: 10,
+    gap: 5,
+  },
+  actionText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  deleteButton: {
+    width: 39,
+    height: 38,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 24,
+    alignItems: "center",
+  },
+  modalIcon: {
+    width: 65,
+    height: 65,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 19,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  modalDescription: {
+    fontSize: 13,
+    lineHeight: 21,
+    textAlign: "center",
+    marginTop: 10,
+  },
+  modalActions: {
+    flexDirection: "row",
+    width: "100%",
+    gap: 10,
+    marginTop: 24,
+  },
+  modalButton: {
+    flex: 1,
+    minHeight: 45,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+  },
+  secondaryButtonText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  confirmButtonText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  messageCard: {
+    width: "100%",
+    maxWidth: 380,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 24,
+    alignItems: "center",
+    gap: 14,
+  },
+  messageText: {
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: "center",
+  },
+  messageButton: {
+    width: "100%",
+    padding: 13,
+    borderRadius: 12,
+    alignItems: "center",
   },
   scheduleIcon: {
     width: 48,

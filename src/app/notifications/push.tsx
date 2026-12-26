@@ -6,6 +6,7 @@ import {
   Alert,
   Platform,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -17,6 +18,8 @@ import {
   sendPushNotification,
   type AllowedPushScreen,
 } from "../../lib/sendPushNotifications";
+import { useTheme } from "../../context/ThemeContext";
+import { themeColors } from "../../styles";
 
 type TargetScreen = Exclude<AllowedPushScreen, "notification">;
 
@@ -37,6 +40,8 @@ function maskPushToken(token: string): string {
 }
 
 export default function PushNotificationScreen() {
+  const { darkMode } = useTheme();
+  const theme = darkMode ? themeColors.dark : themeColors.light;
   const [token, setToken] = useState("");
   const [registered, setRegistered] = useState(false);
   const [registering, setRegistering] = useState(false);
@@ -135,102 +140,304 @@ export default function PushNotificationScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[
+        styles.container,
+        darkMode && { backgroundColor: theme.background },
+      ]}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
+      <StatusBar
+        barStyle={darkMode ? "light-content" : "dark-content"}
+        backgroundColor={darkMode ? theme.background : "#F3F6FC"}
+      />
+
       <View style={styles.header}>
         <TouchableOpacity
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            darkMode && { backgroundColor: theme.card },
+          ]}
           onPress={() => router.back()}
         >
-          <Text style={styles.backText}>‹</Text>
+          <Text
+            style={[
+              styles.backText,
+              darkMode && { color: theme.text },
+            ]}
+          >
+            ‹
+          </Text>
         </TouchableOpacity>
 
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Push Notification</Text>
-          <Text style={styles.headerSubtitle}>
+          <Text
+            style={[
+              styles.headerTitle,
+              darkMode && { color: theme.text },
+            ]}
+          >
+            Push Notification
+          </Text>
+          <Text
+            style={[
+              styles.headerSubtitle,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
             Registrasi token dan uji notifikasi jarak jauh
           </Text>
         </View>
       </View>
 
-      <View style={styles.hero}>
+      <View
+        style={[
+          styles.hero,
+          darkMode && { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border },
+        ]}
+      >
         <Text style={styles.heroIcon}>📲</Text>
-        <Text style={styles.heroTitle}>PetCare+ Push Service</Text>
-        <Text style={styles.heroDescription}>
+        <Text
+          style={[
+            styles.heroTitle,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          PetCare+ Push Service
+        </Text>
+        <Text
+          style={[
+            styles.heroDescription,
+            darkMode && { color: theme.subtitle },
+          ]}
+        >
           Daftarkan perangkat, lalu kirim notifikasi uji melalui Expo Push
           Service. Gunakan perangkat fisik untuk pengujian.
         </Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>1. Registrasi Perangkat</Text>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Perangkat</Text>
-          <Text style={styles.infoValue}>
+      <View
+        style={[
+          styles.card,
+          darkMode && {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.sectionTitle,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          1. Registrasi Perangkat
+        </Text>
+        <View
+          style={[
+            styles.infoRow,
+            darkMode && { borderBottomColor: theme.border },
+          ]}
+        >
+          <Text
+            style={[
+              styles.infoLabel,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
+            Perangkat
+          </Text>
+          <Text
+            style={[
+              styles.infoValue,
+              darkMode && { color: theme.text },
+            ]}
+          >
             {Device.deviceName ?? "Tidak diketahui"}
           </Text>
         </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Platform</Text>
-          <Text style={styles.infoValue}>{Platform.OS}</Text>
+        <View
+          style={[
+            styles.infoRow,
+            darkMode && { borderBottomColor: theme.border },
+          ]}
+        >
+          <Text
+            style={[
+              styles.infoLabel,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
+            Platform
+          </Text>
+          <Text
+            style={[
+              styles.infoValue,
+              darkMode && { color: theme.text },
+            ]}
+          >
+            {Platform.OS}
+          </Text>
         </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Status token</Text>
-          <Text style={[styles.infoValue, registered && styles.successText]}>
+        <View
+          style={[
+            styles.infoRow,
+            darkMode && { borderBottomColor: theme.border },
+          ]}
+        >
+          <Text
+            style={[
+              styles.infoLabel,
+              darkMode && { color: theme.subtitle },
+            ]}
+          >
+            Status token
+          </Text>
+          <Text
+            style={[
+              styles.infoValue,
+              darkMode && { color: theme.text },
+              registered && styles.successText,
+            ]}
+          >
             {registered ? "Terdaftar" : "Belum terdaftar"}
           </Text>
         </View>
 
         <TouchableOpacity
-          style={[styles.primaryButton, registering && styles.disabledButton]}
+          style={[
+            styles.primaryButton,
+            darkMode && { backgroundColor: theme.button },
+            registering && styles.disabledButton,
+          ]}
           onPress={handleRegisterToken}
           disabled={registering}
         >
           {registering ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={darkMode ? theme.buttonText : "#FFFFFF"} />
           ) : (
-            <Text style={styles.primaryButtonText}>Daftarkan Push Token</Text>
+            <Text
+              style={[
+                styles.primaryButtonText,
+                darkMode && { color: theme.buttonText },
+              ]}
+            >
+              Daftarkan Push Token
+            </Text>
           )}
         </TouchableOpacity>
 
         {token !== "" && (
-          <View style={styles.tokenBox}>
-            <Text style={styles.tokenLabel}>Expo Push Token (disamarkan)</Text>
-            <Text style={styles.tokenText}>{maskPushToken(token)}</Text>
+          <View
+            style={[
+              styles.tokenBox,
+              darkMode && { backgroundColor: theme.field },
+            ]}
+          >
+            <Text
+              style={[
+                styles.tokenLabel,
+                darkMode && { color: theme.subtitle },
+              ]}
+            >
+              Expo Push Token (disamarkan)
+            </Text>
+            <Text
+              style={[
+                styles.tokenText,
+                darkMode && { color: theme.text },
+              ]}
+            >
+              {maskPushToken(token)}
+            </Text>
           </View>
         )}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>2. Uji Push Notification</Text>
-        <Text style={styles.description}>
+      <View
+        style={[
+          styles.card,
+          darkMode && {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.sectionTitle,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          2. Uji Push Notification
+        </Text>
+        <Text
+          style={[
+            styles.description,
+            darkMode && { color: theme.subtitle },
+          ]}
+        >
           Setelah token terdaftar, kirim pesan jarak jauh ke seluruh perangkat
           yang memiliki token pada akun ini.
         </Text>
 
-        <Text style={styles.label}>Judul notifikasi</Text>
+        <Text
+          style={[
+            styles.label,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          Judul notifikasi
+        </Text>
         <TextInput
           value={title}
           onChangeText={setTitle}
-          style={styles.input}
+          style={[
+            styles.input,
+            darkMode && {
+              backgroundColor: theme.field,
+              borderColor: theme.border,
+              color: theme.fieldText,
+            },
+          ]}
           placeholder="Judul notifikasi"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={darkMode ? theme.placeholder : "#94A3B8"}
         />
 
-        <Text style={styles.label}>Isi pesan</Text>
+        <Text
+          style={[
+            styles.label,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          Isi pesan
+        </Text>
         <TextInput
           value={body}
           onChangeText={setBody}
-          style={[styles.input, styles.messageInput]}
+          style={[
+            styles.input,
+            styles.messageInput,
+            darkMode && {
+              backgroundColor: theme.field,
+              borderColor: theme.border,
+              color: theme.fieldText,
+            },
+          ]}
           multiline
           textAlignVertical="top"
           placeholder="Isi notifikasi"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={darkMode ? theme.placeholder : "#94A3B8"}
         />
 
-        <Text style={styles.label}>Halaman saat notifikasi ditekan</Text>
+        <Text
+          style={[
+            styles.label,
+            darkMode && { color: theme.text },
+          ]}
+        >
+          Halaman saat notifikasi ditekan
+        </Text>
         <View style={styles.targetWrap}>
           {targets.map((item) => (
             <TouchableOpacity
@@ -238,13 +445,24 @@ export default function PushNotificationScreen() {
               onPress={() => setTarget(item.value)}
               style={[
                 styles.targetChip,
-                target === item.value && styles.targetChipActive,
+                darkMode && {
+                  backgroundColor: theme.field,
+                  borderColor: theme.border,
+                },
+                target === item.value &&
+                  (darkMode
+                    ? { backgroundColor: theme.button, borderColor: theme.button }
+                    : styles.targetChipActive),
               ]}
             >
               <Text
                 style={[
                   styles.targetText,
-                  target === item.value && styles.targetTextActive,
+                  darkMode && { color: theme.subtitle },
+                  target === item.value &&
+                    (darkMode
+                      ? { color: theme.buttonText }
+                      : styles.targetTextActive),
                 ]}
               >
                 {item.label}
@@ -254,18 +472,34 @@ export default function PushNotificationScreen() {
         </View>
 
         <TouchableOpacity
-          style={[styles.primaryButton, sending && styles.disabledButton]}
+          style={[
+            styles.primaryButton,
+            darkMode && { backgroundColor: theme.button },
+            sending && styles.disabledButton,
+          ]}
           onPress={handleSendTestPush}
           disabled={sending}
         >
           {sending ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={darkMode ? theme.buttonText : "#FFFFFF"} />
           ) : (
-            <Text style={styles.primaryButtonText}>Kirim Push Test</Text>
+            <Text
+              style={[
+                styles.primaryButtonText,
+                darkMode && { color: theme.buttonText },
+              ]}
+            >
+              Kirim Push Test
+            </Text>
           )}
         </TouchableOpacity>
 
-        <Text style={styles.hint}>
+        <Text
+          style={[
+            styles.hint,
+            darkMode && { color: theme.subtitle },
+          ]}
+        >
           Catatan: status berhasil berarti Expo menerima permintaan dan
           memberikan tiket pengiriman. Perangkat harus online, memiliki izin
           notifikasi, dan token masih valid agar pesan benar-benar diterima.

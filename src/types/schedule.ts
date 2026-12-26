@@ -1,5 +1,7 @@
 export type ScheduleStatus = "scheduled" | "completed" | "cancelled";
 
+export type CareHistoryStatus = "completed" | "cancelled";
+
 export type RecurrenceFrequency =
   | "none"
   | "daily"
@@ -48,7 +50,9 @@ export interface CareHistory {
   schedule_time: string | null;
   location: string | null;
   notes: string | null;
-  completed_at: string;
+  status: CareHistoryStatus;
+  completed_at: string | null;
+  cancelled_at: string | null;
   created_at: string;
 }
 
